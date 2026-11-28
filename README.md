@@ -2,6 +2,8 @@
 
 A Windows 11-style start menu for KDE Plasma 6 (CachyOS, Arch, etc.), with a layout and look you can customise and a size you can drag to change.
 
+<p align="center"><img src="screenshots/demo.gif" alt="Eleven Menu demo" width="460"></p>
+
 | Home | Search |
 |:---:|:---:|
 | ![Home](screenshots/home.png) | ![Search](screenshots/search.png) |
