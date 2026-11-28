@@ -2,9 +2,11 @@
 
 A Windows 11-style start menu for KDE Plasma 6 (CachyOS, Arch, etc.), with a layout and look you can customise and a size you can drag to change.
 
-| Home | All apps | Search |
-|:---:|:---:|:---:|
-| ![Home](screenshots/home.png) | ![All apps](screenshots/all-apps.png) | ![Search](screenshots/search.png) |
+| Home | Search |
+|:---:|:---:|
+| ![Home](screenshots/home.png) | ![Search](screenshots/search.png) |
+| **All apps (A–Z)** | **All apps (categories)** |
+| ![All apps A–Z](screenshots/all-apps.png) | ![All apps by category](screenshots/categories.png) |
 
 <sub>Previews use example apps and files. Your menu shows your own apps and your Plasma theme colours.</sub>
 
