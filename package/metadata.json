@@ -1,0 +1,21 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "flesheatingbug"
+            }
+        ],
+        "Category": "Application Launchers",
+        "Description": "A Windows 11-style start menu you can customise and resize",
+        "Icon": "start-here-kde",
+        "Id": "io.github.flesheatingbug.elevenmenu",
+        "License": "GPL-2.0-or-later",
+        "Name": "Eleven Menu",
+        "Version": "1.0.1"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "X-Plasma-Provides": [
+        "org.kde.plasma.launchermenu"
+    ]
+}

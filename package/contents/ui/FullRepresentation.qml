@@ -1,0 +1,710 @@
+import QtQuick
+import QtQuick.Layouts
+import QtQuick.Controls as QQC2
+import org.kde.plasma.plasmoid
+import org.kde.plasma.components as PlasmaComponents
+import org.kde.kirigami as Kirigami
+import org.kde.coreaddons as KCoreAddons
+
+Item {
+    id: full
+
+    readonly property var cfg: Plasmoid.configuration
+
+    // ---------- Size (resizable) ----------
+    property int liveWidth: cfg.menuWidth
+    property int liveHeight: cfg.menuHeight
+    readonly property int minW: Kirigami.Units.gridUnit * 18
+    readonly property int minH: Kirigami.Units.gridUnit * 20
+
+    Layout.preferredWidth: liveWidth
+    Layout.preferredHeight: liveHeight
+    Layout.minimumWidth: minW
+    Layout.minimumHeight: minH
+
+    // ---------- Look ----------
+    readonly property color bgColor: cfg.useCustomColors ? cfg.backgroundColor : Kirigami.Theme.backgroundColor
+    readonly property color fgColor: cfg.useCustomColors ? cfg.textColor : Kirigami.Theme.textColor
+    readonly property color accent: cfg.useCustomColors ? cfg.accentColor : Kirigami.Theme.highlightColor
+    readonly property color hoverColor: Qt.rgba(fgColor.r, fgColor.g, fgColor.b, 0.08)
+    readonly property color subtleColor: Qt.rgba(fgColor.r, fgColor.g, fgColor.b, 0.65)
+    readonly property color footerColor: Qt.rgba(0, 0, 0, cfg.footerShade / 100)
+    readonly property real fontScale: cfg.fontScale / 100
+    readonly property int pad: Math.round(Kirigami.Units.gridUnit * 1.6)
+
+    // ---------- State ----------
+    property string view: cfg.startInAllApps ? "all" : "home"   // "home" | "all"
+    readonly property bool searching: searchField.text.length > 0
+    readonly property var searchModel: root.runnerModel.count > 0 ? root.runnerModel.modelForRow(0) : null
+
+    focus: true
+
+    function resetState() {
+        view = cfg.startInAllApps ? "all" : "home"
+        searchField.text = ""
+        letterPicker.visible = false
+        pinnedGrid.positionViewAtBeginning()
+        allList.positionViewAtBeginning()
+        if (cfg.showSearch)
+            searchField.forceActiveFocus()
+        else
+            full.forceActiveFocus()
+    }
+
+    Connections {
+        target: root
+        function onExpandedChanged() {
+            if (root.expanded)
+                full.resetState()
+        }
+    }
+    Component.onCompleted: resetState()
+
+    // Start typing anywhere -> goes to search
+    Keys.onPressed: (event) => {
+        if (!cfg.showSearch)
+            return
+        if (event.text.length > 0 && event.text.trim().length > 0 && !(event.modifiers & Qt.ControlModifier)) {
+            searchField.forceActiveFocus()
+            searchField.text += event.text
+            event.accepted = true
+        }
+    }
+    Keys.onEscapePressed: root.expanded = false
+
+    KCoreAddons.KUser { id: kuser }
+
+    // ---------- Background ----------
+    Rectangle {
+        anchors.fill: parent
+        visible: cfg.customBackground
+        color: Qt.rgba(full.bgColor.r, full.bgColor.g, full.bgColor.b, cfg.backgroundOpacity / 100)
+        radius: cfg.cornerRadius
+    }
+
+    // ---------- Context menu (shared) ----------
+    PlasmaComponents.Menu {
+        id: ctxMenu
+        property string favId: ""
+        property int pinnedIndex: -1
+
+        PlasmaComponents.MenuItem {
+            text: root.isPinned(ctxMenu.favId) ? i18n("Unpin from Start") : i18n("Pin to Start")
+            icon.name: root.isPinned(ctxMenu.favId) ? "window-unpin" : "window-pin"
+            enabled: ctxMenu.favId.length > 0
+            onTriggered: root.isPinned(ctxMenu.favId) ? root.unpin(ctxMenu.favId) : root.pin(ctxMenu.favId)
+        }
+        PlasmaComponents.MenuItem {
+            visible: ctxMenu.pinnedIndex > 0
+            height: visible ? implicitHeight : 0
+            text: i18n("Move to front")
+            icon.name: "go-first"
+            onTriggered: root.rootModel.favoritesModel.moveRow(ctxMenu.pinnedIndex, 0)
+        }
+        PlasmaComponents.MenuItem {
+            visible: ctxMenu.pinnedIndex > 0
+            height: visible ? implicitHeight : 0
+            text: i18n("Move left")
+            icon.name: "go-previous"
+            onTriggered: root.rootModel.favoritesModel.moveRow(ctxMenu.pinnedIndex, ctxMenu.pinnedIndex - 1)
+        }
+        PlasmaComponents.MenuItem {
+            visible: ctxMenu.pinnedIndex >= 0 && ctxMenu.pinnedIndex < root.rootModel.favoritesModel.count - 1
+            height: visible ? implicitHeight : 0
+            text: i18n("Move right")
+            icon.name: "go-next"
+            onTriggered: root.rootModel.favoritesModel.moveRow(ctxMenu.pinnedIndex, ctxMenu.pinnedIndex + 1)
+        }
+        PlasmaComponents.MenuSeparator {}
+        PlasmaComponents.MenuItem {
+            text: i18n("Edit Applications…")
+            icon.name: "kmenuedit"
+            onTriggered: root.run("kmenuedit")
+        }
+    }
+
+    function openContext(favId, pinnedIndex) {
+        ctxMenu.favId = favId || ""
+        ctxMenu.pinnedIndex = pinnedIndex
+        ctxMenu.popup()
+    }
+
+    // ---------- Power menu ----------
+    PlasmaComponents.Menu {
+        id: powerMenu
+        PlasmaComponents.MenuItem {
+            visible: cfg.showLock; height: visible ? implicitHeight : 0
+            text: i18n("Lock"); icon.name: "system-lock-screen"
+            onTriggered: root.run(cfg.lockCommand)
+        }
+        PlasmaComponents.MenuItem {
+            visible: cfg.showSleep; height: visible ? implicitHeight : 0
+            text: i18n("Sleep"); icon.name: "system-suspend"
+            onTriggered: root.run(cfg.sleepCommand)
+        }
+        PlasmaComponents.MenuItem {
+            visible: cfg.showLogout; height: visible ? implicitHeight : 0
+            text: i18n("Sign out"); icon.name: "system-log-out"
+            onTriggered: root.run(cfg.logoutCommand)
+        }
+        PlasmaComponents.MenuItem {
+            visible: cfg.showRestart; height: visible ? implicitHeight : 0
+            text: i18n("Restart"); icon.name: "system-reboot"
+            onTriggered: root.run(cfg.restartCommand)
+        }
+        PlasmaComponents.MenuItem {
+            visible: cfg.showShutdown; height: visible ? implicitHeight : 0
+            text: i18n("Shut down"); icon.name: "system-shutdown"
+            onTriggered: root.run(cfg.shutdownCommand)
+        }
+    }
+
+    ColumnLayout {
+        anchors.fill: parent
+        spacing: 0
+
+        // ===== Main content =====
+        GridLayout {
+            columns: 1
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            Layout.margins: full.pad
+            Layout.bottomMargin: Math.round(full.pad * 0.75)
+            rowSpacing: Kirigami.Units.largeSpacing
+
+            // Search (top or bottom, via layout order trick)
+            Rectangle {
+                id: searchBox
+                visible: cfg.showSearch
+                Layout.fillWidth: true
+                Layout.preferredHeight: Math.round(Kirigami.Units.gridUnit * 2.1)
+                Layout.bottomMargin: cfg.searchAtBottom ? 0 : Kirigami.Units.smallSpacing
+                Layout.topMargin: cfg.searchAtBottom ? Kirigami.Units.smallSpacing : 0
+                // When at the bottom, push it after the views
+                Layout.row: cfg.searchAtBottom ? 1 : 0
+                Layout.column: 0
+                radius: height / 2
+                color: Qt.rgba(full.fgColor.r, full.fgColor.g, full.fgColor.b, 0.06)
+                border.width: 1
+                border.color: searchField.activeFocus
+                              ? Qt.rgba(full.accent.r, full.accent.g, full.accent.b, 0.9)
+                              : Qt.rgba(full.fgColor.r, full.fgColor.g, full.fgColor.b, 0.12)
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.leftMargin: Kirigami.Units.largeSpacing * 1.5
+                    anchors.rightMargin: Kirigami.Units.largeSpacing
+                    spacing: Kirigami.Units.largeSpacing
+
+                    Kirigami.Icon {
+                        source: "search"
+                        implicitWidth: Kirigami.Units.iconSizes.small
+                        implicitHeight: Kirigami.Units.iconSizes.small
+                        color: full.subtleColor
+                        isMask: true
+                    }
+                    QQC2.TextField {
+                        id: searchField
+                        Layout.fillWidth: true
+                        background: null
+                        color: full.fgColor
+                        placeholderText: cfg.searchPlaceholder.length > 0 ? cfg.searchPlaceholder
+                                         : i18n("Search for apps, settings and documents")
+                        placeholderTextColor: full.subtleColor
+                        font.pointSize: Kirigami.Theme.defaultFont.pointSize * full.fontScale
+                        onTextChanged: {
+                            root.runnerModel.query = text
+                            resultsList.currentIndex = 0
+                        }
+                        Keys.onDownPressed: resultsList.incrementCurrentIndex()
+                        Keys.onUpPressed: resultsList.decrementCurrentIndex()
+                        Keys.onReturnPressed: full.launchCurrentResult()
+                        Keys.onEnterPressed: full.launchCurrentResult()
+                        Keys.onEscapePressed: {
+                            if (text.length > 0)
+                                text = ""
+                            else if (full.view === "all")
+                                full.view = "home"
+                            else
+                                root.expanded = false
+                        }
+                    }
+                    Kirigami.Icon {
+                        visible: searchField.text.length > 0
+                        source: "edit-clear"
+                        implicitWidth: Kirigami.Units.iconSizes.small
+                        implicitHeight: Kirigami.Units.iconSizes.small
+                        MouseArea {
+                            anchors.fill: parent
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: searchField.text = ""
+                        }
+                    }
+                }
+            }
+
+            // Views
+            Item {
+                Layout.row: cfg.searchAtBottom ? 0 : 1
+                Layout.column: 0
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+
+                // ================= HOME =================
+                ColumnLayout {
+                    id: homeView
+                    anchors.fill: parent
+                    visible: !full.searching && full.view === "home"
+                    spacing: Kirigami.Units.largeSpacing
+
+                    RowLayout {
+                        visible: cfg.showPinned
+                        Layout.fillWidth: true
+                        Layout.leftMargin: Kirigami.Units.largeSpacing * 2
+                        PlasmaComponents.Label {
+                            text: i18n("Pinned")
+                            font.bold: true
+                            color: full.fgColor
+                            font.pointSize: Kirigami.Theme.defaultFont.pointSize * full.fontScale
+                        }
+                        Item { Layout.fillWidth: true }
+                        PillButton {
+                            text: i18n("All apps")
+                            iconName: "go-next"
+                            textColor: full.fgColor
+                            fontScale: full.fontScale
+                            onClicked: full.view = "all"
+                        }
+                    }
+
+                    GridView {
+                        id: pinnedGrid
+                        visible: cfg.showPinned
+                        Layout.fillWidth: true
+                        Layout.fillHeight: !cfg.showRecommended
+                        Layout.preferredHeight: cfg.showRecommended ? cellHeight * cfg.pinnedRows : -1
+                        clip: true
+                        boundsBehavior: Flickable.StopAtBounds
+                        cellWidth: Math.floor(width / Math.max(1, cfg.pinnedColumns))
+                        cellHeight: cfg.pinnedIconSize + (cfg.showPinnedLabels ? Kirigami.Units.gridUnit * 2.6 * full.fontScale : Kirigami.Units.gridUnit)
+                        model: root.rootModel.favoritesModel
+                        snapMode: GridView.SnapToRow
+                        QQC2.ScrollBar.vertical: PlasmaComponents.ScrollBar {}
+
+                        delegate: AppTile {
+                            width: pinnedGrid.cellWidth
+                            height: pinnedGrid.cellHeight
+                            iconSource: model.decoration
+                            text: model.display
+                            showLabel: cfg.showPinnedLabels
+                            iconSize: cfg.pinnedIconSize
+                            textColor: full.fgColor
+                            hoverColor: full.hoverColor
+                            radius: cfg.tileRadius
+                            fontScale: full.fontScale
+                            draggable: true
+                            onClicked: root.launch(pinnedGrid.model, index)
+                            onContextRequested: full.openContext(model.favoriteId, index)
+                            onDragMoved: (x, y) => {
+                                const p = mapToItem(pinnedGrid.contentItem, x, y)
+                                const to = pinnedGrid.indexAt(p.x, p.y)
+                                if (to >= 0 && to !== index)
+                                    pinnedGrid.model.moveRow(index, to)
+                            }
+                        }
+
+                        PlasmaComponents.Label {
+                            anchors.centerIn: parent
+                            visible: pinnedGrid.count === 0
+                            text: i18n("Right-click any app in All apps to pin it here")
+                            color: full.subtleColor
+                        }
+                    }
+
+                    RowLayout {
+                        visible: cfg.showRecommended
+                        Layout.fillWidth: true
+                        Layout.topMargin: Kirigami.Units.largeSpacing
+                        Layout.leftMargin: Kirigami.Units.largeSpacing * 2
+                        PlasmaComponents.Label {
+                            text: i18n("Recommended")
+                            font.bold: true
+                            color: full.fgColor
+                            font.pointSize: Kirigami.Theme.defaultFont.pointSize * full.fontScale
+                        }
+                        Item { Layout.fillWidth: true }
+                        Item { implicitHeight: Math.round(Kirigami.Units.gridUnit * 1.6) }
+                    }
+
+                    GridView {
+                        id: recentGrid
+                        visible: cfg.showRecommended
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        Layout.maximumHeight: cellHeight * Math.ceil(cfg.recommendedCount / 2)
+                        interactive: false
+                        clip: true
+                        cellWidth: Math.floor(width / 2)
+                        cellHeight: Math.max(cfg.listIconSize, Kirigami.Units.gridUnit * 2) + Kirigami.Units.largeSpacing * 2
+                        model: root.recentModel
+
+                        delegate: AppRow {
+                            width: recentGrid.cellWidth
+                            height: recentGrid.cellHeight
+                            visible: index < cfg.recommendedCount
+                            iconSource: model.decoration
+                            title: model.display
+                            subtitle: model.description || ""
+                            iconSize: cfg.listIconSize
+                            textColor: full.fgColor
+                            hoverColor: full.hoverColor
+                            radius: cfg.tileRadius
+                            fontScale: full.fontScale
+                            onClicked: root.launch(recentGrid.model, index)
+                            onContextRequested: full.openContext(model.favoriteId, -1)
+                        }
+
+                        PlasmaComponents.Label {
+                            anchors.centerIn: parent
+                            width: parent.width * 0.8
+                            horizontalAlignment: Text.AlignHCenter
+                            wrapMode: Text.Wrap
+                            visible: recentGrid.count === 0
+                            text: cfg.recommendedMode === 1 ? i18n("Apps you use will show up here")
+                                                            : i18n("Your recent files will show up here")
+                            color: full.subtleColor
+                        }
+                    }
+
+                    Item { Layout.fillHeight: true; visible: cfg.showRecommended && !cfg.showPinned }
+                }
+
+                // ================= ALL APPS =================
+                ColumnLayout {
+                    id: allView
+                    anchors.fill: parent
+                    visible: !full.searching && full.view === "all"
+                    spacing: Kirigami.Units.largeSpacing
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Layout.leftMargin: Kirigami.Units.largeSpacing * 2
+                        PlasmaComponents.Label {
+                            text: i18n("All apps")
+                            font.bold: true
+                            color: full.fgColor
+                            font.pointSize: Kirigami.Theme.defaultFont.pointSize * full.fontScale
+                        }
+                        Item { Layout.fillWidth: true }
+                        PillButton {
+                            text: i18n("Back")
+                            iconName: "go-previous"
+                            iconFirst: true
+                            textColor: full.fgColor
+                            fontScale: full.fontScale
+                            onClicked: full.view = "home"
+                        }
+                    }
+
+                    Item {
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+
+                        ListView {
+                            id: allList
+                            anchors.fill: parent
+                            clip: true
+                            boundsBehavior: Flickable.StopAtBounds
+                            model: root.allAppsModel
+                            QQC2.ScrollBar.vertical: PlasmaComponents.ScrollBar {}
+
+                            section.property: "display"
+                            section.criteria: ViewSection.FirstCharacter
+                            section.delegate: Item {
+                                required property string section
+                                width: allList.width
+                                height: Kirigami.Units.gridUnit * 2
+                                Rectangle {
+                                    anchors.left: parent.left
+                                    anchors.leftMargin: Kirigami.Units.largeSpacing
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    width: Kirigami.Units.gridUnit * 1.6
+                                    height: width
+                                    radius: cfg.tileRadius
+                                    color: secMouse.containsMouse ? full.hoverColor : "transparent"
+                                    PlasmaComponents.Label {
+                                        anchors.centerIn: parent
+                                        text: section.toUpperCase()
+                                        color: full.fgColor
+                                        font.bold: true
+                                    }
+                                    MouseArea {
+                                        id: secMouse
+                                        anchors.fill: parent
+                                        hoverEnabled: true
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: letterPicker.open()
+                                    }
+                                }
+                            }
+
+                            delegate: AppRow {
+                                width: allList.width - Kirigami.Units.largeSpacing
+                                height: Math.max(cfg.listIconSize, Kirigami.Units.gridUnit) + Kirigami.Units.largeSpacing * 1.5
+                                iconSource: model.decoration
+                                title: model.display
+                                iconSize: cfg.listIconSize
+                                textColor: full.fgColor
+                                hoverColor: full.hoverColor
+                                radius: cfg.tileRadius
+                                fontScale: full.fontScale
+                                onClicked: root.launch(allList.model, index)
+                                onContextRequested: full.openContext(model.favoriteId, -1)
+                            }
+                        }
+
+                        // Alphabet jump grid (click a letter heading)
+                        Rectangle {
+                            id: letterPicker
+                            anchors.fill: parent
+                            visible: false
+                            color: Qt.rgba(full.bgColor.r, full.bgColor.g, full.bgColor.b, 0.97)
+                            radius: cfg.tileRadius
+                            property var letters: []
+
+                            function open() {
+                                const m = root.allAppsModel
+                                const found = []
+                                if (m) {
+                                    for (let i = 0; i < m.count; ++i) {
+                                        const t = m.data(m.index(i, 0), Qt.DisplayRole) || ""
+                                        const c = t.charAt(0).toUpperCase()
+                                        if (c && found.indexOf(c) < 0)
+                                            found.push(c)
+                                    }
+                                }
+                                letters = found
+                                visible = true
+                            }
+                            function jump(letter) {
+                                const m = root.allAppsModel
+                                for (let i = 0; m && i < m.count; ++i) {
+                                    const t = m.data(m.index(i, 0), Qt.DisplayRole) || ""
+                                    if (t.charAt(0).toUpperCase() === letter) {
+                                        allList.positionViewAtIndex(i, ListView.Beginning)
+                                        break
+                                    }
+                                }
+                                visible = false
+                            }
+
+                            MouseArea { anchors.fill: parent; onClicked: letterPicker.visible = false }
+
+                            Grid {
+                                anchors.centerIn: parent
+                                columns: 7
+                                spacing: Kirigami.Units.smallSpacing
+                                Repeater {
+                                    model: letterPicker.letters
+                                    delegate: Rectangle {
+                                        width: Kirigami.Units.gridUnit * 2.4
+                                        height: width
+                                        radius: cfg.tileRadius
+                                        color: lm.containsMouse ? full.hoverColor : "transparent"
+                                        PlasmaComponents.Label {
+                                            anchors.centerIn: parent
+                                            text: modelData
+                                            color: full.fgColor
+                                            font.bold: true
+                                            font.pointSize: Kirigami.Theme.defaultFont.pointSize * 1.2 * full.fontScale
+                                        }
+                                        MouseArea {
+                                            id: lm
+                                            anchors.fill: parent
+                                            hoverEnabled: true
+                                            cursorShape: Qt.PointingHandCursor
+                                            onClicked: letterPicker.jump(modelData)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // ================= SEARCH RESULTS =================
+                ColumnLayout {
+                    anchors.fill: parent
+                    visible: full.searching
+                    spacing: Kirigami.Units.largeSpacing
+
+                    PlasmaComponents.Label {
+                        Layout.leftMargin: Kirigami.Units.largeSpacing * 2
+                        text: i18n("Best matches")
+                        font.bold: true
+                        color: full.fgColor
+                        font.pointSize: Kirigami.Theme.defaultFont.pointSize * full.fontScale
+                    }
+
+                    ListView {
+                        id: resultsList
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        clip: true
+                        boundsBehavior: Flickable.StopAtBounds
+                        model: full.searchModel
+                        currentIndex: 0
+                        highlightMoveDuration: 0
+                        QQC2.ScrollBar.vertical: PlasmaComponents.ScrollBar {}
+
+                        delegate: AppRow {
+                            width: resultsList.width - Kirigami.Units.largeSpacing
+                            height: Math.max(cfg.listIconSize, Kirigami.Units.gridUnit * 2) + Kirigami.Units.largeSpacing * 1.5
+                            iconSource: model.decoration
+                            title: model.display
+                            subtitle: model.description || ""
+                            iconSize: cfg.listIconSize
+                            textColor: full.fgColor
+                            hoverColor: full.hoverColor
+                            radius: cfg.tileRadius
+                            fontScale: full.fontScale
+                            highlighted: ListView.isCurrentItem
+                            onClicked: root.launch(resultsList.model, index)
+                            onContextRequested: full.openContext(model.favoriteId, -1)
+                        }
+
+                        PlasmaComponents.Label {
+                            anchors.centerIn: parent
+                            visible: resultsList.count === 0
+                            text: i18n("No results")
+                            color: full.subtleColor
+                        }
+                    }
+                }
+            }
+        }
+
+        // ===== Footer: user + shortcuts + power =====
+        Item {
+            visible: cfg.showFooter
+            Layout.fillWidth: true
+            Layout.preferredHeight: Math.round(Kirigami.Units.gridUnit * 3.4)
+
+            Rectangle {
+                anchors.fill: parent
+                color: full.footerColor
+                radius: cfg.customBackground ? cfg.cornerRadius : 0
+                // square off the top corners
+                Rectangle {
+                    anchors.top: parent.top
+                    width: parent.width
+                    height: parent.radius
+                    color: parent.color
+                    visible: parent.radius > 0
+                }
+            }
+            Rectangle {
+                anchors.top: parent.top
+                width: parent.width
+                height: 1
+                color: Qt.rgba(full.fgColor.r, full.fgColor.g, full.fgColor.b, 0.08)
+            }
+
+            RowLayout {
+                anchors.fill: parent
+                anchors.leftMargin: full.pad * 1.5
+                anchors.rightMargin: full.pad * 1.5
+                spacing: Kirigami.Units.smallSpacing
+
+                Rectangle {
+                    visible: cfg.showUser
+                    Layout.preferredHeight: Math.round(Kirigami.Units.gridUnit * 2.4)
+                    Layout.preferredWidth: userRow.implicitWidth + Kirigami.Units.largeSpacing * 2
+                    Layout.maximumWidth: full.width * 0.6
+                    radius: cfg.tileRadius
+                    color: userMouse.containsMouse ? full.hoverColor : "transparent"
+
+                    RowLayout {
+                        id: userRow
+                        anchors.fill: parent
+                        anchors.leftMargin: Kirigami.Units.largeSpacing
+                        anchors.rightMargin: Kirigami.Units.largeSpacing
+                        spacing: Kirigami.Units.largeSpacing
+                        Kirigami.Avatar {
+                            Layout.preferredWidth: Kirigami.Units.iconSizes.medium
+                            Layout.preferredHeight: Kirigami.Units.iconSizes.medium
+                            source: kuser.faceIconUrl
+                            name: kuser.fullName || kuser.loginName
+                        }
+                        PlasmaComponents.Label {
+                            Layout.fillWidth: true
+                            text: kuser.fullName || kuser.loginName
+                            color: full.fgColor
+                            elide: Text.ElideRight
+                            font.pointSize: Kirigami.Theme.defaultFont.pointSize * full.fontScale
+                        }
+                    }
+                    MouseArea {
+                        id: userMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: root.run(cfg.userCommand)
+                    }
+                }
+
+                Item { Layout.fillWidth: true }
+
+                FooterButton {
+                    visible: cfg.showFilesButton
+                    iconName: "system-file-manager"
+                    tooltip: i18n("File manager")
+                    textColor: full.fgColor
+                    onClicked: root.run(cfg.filesCommand)
+                }
+                FooterButton {
+                    visible: cfg.showSettingsButton
+                    iconName: "configure"
+                    tooltip: i18n("Settings")
+                    textColor: full.fgColor
+                    onClicked: root.run(cfg.settingsCommand)
+                }
+                FooterButton {
+                    visible: cfg.showLock || cfg.showSleep || cfg.showLogout || cfg.showRestart || cfg.showShutdown
+                    iconName: "system-shutdown"
+                    tooltip: i18n("Power")
+                    textColor: full.fgColor
+                    onClicked: powerMenu.popup()
+                }
+            }
+        }
+    }
+
+    // ---------- Resize grip ----------
+    ResizeGrip {
+        visible: cfg.showResizeGrip
+        corner: cfg.gripCorner
+        color: full.fgColor
+        minWidth: full.minW
+        minHeight: full.minH
+        currentWidth: full.liveWidth
+        currentHeight: full.liveHeight
+        z: 100
+        anchors.top: corner < 2 ? parent.top : undefined
+        anchors.bottom: corner >= 2 ? parent.bottom : undefined
+        anchors.right: (corner === 0 || corner === 2) ? parent.right : undefined
+        anchors.left: (corner === 1 || corner === 3) ? parent.left : undefined
+        anchors.margins: 2
+        onResizing: (w, h) => { full.liveWidth = w; full.liveHeight = h }
+        onResized: (w, h) => {
+            cfg.menuWidth = w
+            cfg.menuHeight = h
+            full.liveWidth = Qt.binding(() => cfg.menuWidth)
+            full.liveHeight = Qt.binding(() => cfg.menuHeight)
+        }
+    }
+
+    function launchCurrentResult() {
+        if (full.searching && resultsList.count > 0)
+            root.launch(resultsList.model, Math.max(0, resultsList.currentIndex))
+    }
+}

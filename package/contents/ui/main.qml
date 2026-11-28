@@ -1,0 +1,131 @@
+import QtQuick
+import QtQuick.Layouts
+import org.kde.plasma.plasmoid
+import org.kde.plasma.core as PlasmaCore
+import org.kde.kirigami as Kirigami
+import org.kde.plasma.private.kicker 0.1 as Kicker
+import org.kde.plasma.plasma5support as P5Support
+
+PlasmoidItem {
+    id: root
+
+    readonly property var cfg: Plasmoid.configuration
+
+    preferredRepresentation: compactRepresentation
+    compactRepresentation: CompactRepresentation {}
+    fullRepresentation: FullRepresentation {}
+
+    Plasmoid.icon: cfg.icon
+    toolTipMainText: i18n("Start")
+    toolTipSubText: ""
+
+    // ---- Data models (same back-end the stock KDE launchers use) ----
+
+    property Kicker.RootModel rootModel: Kicker.RootModel {
+        autoPopulate: true
+        appletInterface: root
+        flat: true
+        sorted: true
+        showSeparators: false
+        showTopLevelItems: false
+        showAllApps: true
+        showRecentApps: false
+        showRecentDocs: false
+        showPowerSession: false
+
+        Component.onCompleted: {
+            favoritesModel.initForClient("io.github.flesheatingbug.elevenmenu.favorites.instance-" + Plasmoid.id)
+        }
+        onRefreshed: root.updateAllApps()
+        onCountChanged: root.updateAllApps()
+    }
+
+    property Kicker.RunnerModel runnerModel: Kicker.RunnerModel {
+        appletInterface: root
+        favoritesModel: root.rootModel.favoritesModel
+        mergeResults: true
+    }
+
+    property Kicker.RecentUsageModel recentModel: Kicker.RecentUsageModel {
+        shownItems: root.cfg.recommendedMode === 1 ? Kicker.RecentUsageModel.OnlyApps
+                  : root.cfg.recommendedMode === 2 ? Kicker.RecentUsageModel.AppsAndDocs
+                  : Kicker.RecentUsageModel.OnlyDocs
+    }
+
+    // The flat "All applications" list is one row of the root model.
+    // Pick the biggest sub-model so this works across Plasma versions.
+    property var allAppsModel: null
+    function updateAllApps() {
+        let best = null
+        let bestCount = -1
+        for (let i = 0; i < rootModel.count; ++i) {
+            const m = rootModel.modelForRow(i)
+            if (m && m.count > bestCount) {
+                best = m
+                bestCount = m.count
+            }
+        }
+        allAppsModel = (best && bestCount >= rootModel.count) ? best : rootModel
+    }
+
+    // ---- Helpers ----
+
+    P5Support.DataSource {
+        id: executable
+        engine: "executable"
+        connectedSources: []
+        onNewData: (sourceName, data) => disconnectSource(sourceName)
+    }
+
+    function run(cmd) {
+        if (!cmd || cmd.trim().length === 0)
+            return
+        executable.connectSource(cmd)
+        root.expanded = false
+    }
+
+    function launch(model, index) {
+        if (!model)
+            return
+        model.trigger(index, "", null)
+        root.expanded = false
+    }
+
+    function isPinned(favId) {
+        return favId && rootModel.favoritesModel.isFavorite(favId)
+    }
+    function pin(favId) {
+        if (favId && !isPinned(favId))
+            rootModel.favoritesModel.addFavorite(favId, -1)
+    }
+    function unpin(favId) {
+        if (favId)
+            rootModel.favoritesModel.removeFavorite(favId)
+    }
+
+    // Pin a few sensible apps the first time the widget is added
+    Timer {
+        interval: 1500
+        running: !root.cfg.defaultsAdded
+        onTriggered: {
+            const fm = root.rootModel.favoritesModel
+            if (fm.count === 0) {
+                ["preferred://browser",
+                 "preferred://filemanager",
+                 "applications:org.kde.konsole.desktop",
+                 "applications:systemsettings.desktop",
+                 "applications:org.kde.discover.desktop",
+                 "applications:org.kde.kate.desktop"].forEach(id => fm.addFavorite(id, -1))
+            }
+            root.cfg.defaultsAdded = true
+        }
+    }
+
+    Plasmoid.contextualActions: [
+        PlasmaCore.Action {
+            text: i18n("Edit Applications…")
+            icon.name: "kmenuedit"
+            onTriggered: root.run("kmenuedit")
+        }
+    ]
+}
