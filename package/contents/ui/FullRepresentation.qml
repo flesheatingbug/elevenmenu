@@ -184,11 +184,8 @@ Item {
                 Layout.row: cfg.searchAtBottom ? 1 : 0
                 Layout.column: 0
                 radius: height / 2
-                color: Qt.rgba(full.fgColor.r, full.fgColor.g, full.fgColor.b, 0.06)
-                border.width: 1
-                border.color: searchField.activeFocus
-                              ? Qt.rgba(full.accent.r, full.accent.g, full.accent.b, 0.9)
-                              : Qt.rgba(full.fgColor.r, full.fgColor.g, full.fgColor.b, 0.12)
+                color: Qt.rgba(full.fgColor.r, full.fgColor.g, full.fgColor.b, searchField.activeFocus ? 0.10 : 0.06)
+                border.width: 0
                 RowLayout {
                     anchors.fill: parent
                     anchors.leftMargin: Kirigami.Units.largeSpacing * 1.5
@@ -202,15 +199,30 @@ Item {
                         color: full.subtleColor
                         isMask: true
                     }
-                    QQC2.TextField {
+                    // Plain input: no theme frame, so no stray lines
+                    TextInput {
                         id: searchField
                         Layout.fillWidth: true
-                        background: null
+                        Layout.fillHeight: true
+                        verticalAlignment: TextInput.AlignVCenter
+                        clip: true
+                        selectByMouse: true
                         color: full.fgColor
-                        placeholderText: cfg.searchPlaceholder.length > 0 ? cfg.searchPlaceholder
-                                         : i18n("Search for apps, settings and documents")
-                        placeholderTextColor: full.subtleColor
+                        selectionColor: full.accent
+                        selectedTextColor: Kirigami.Theme.highlightedTextColor
                         font.pointSize: Kirigami.Theme.defaultFont.pointSize * full.fontScale
+
+                        PlasmaComponents.Label {
+                            anchors.fill: parent
+                            verticalAlignment: Text.AlignVCenter
+                            visible: searchField.text.length === 0
+                            text: cfg.searchPlaceholder.length > 0 ? cfg.searchPlaceholder
+                                  : i18n("Search for apps, settings and documents")
+                            color: full.subtleColor
+                            elide: Text.ElideRight
+                            font: searchField.font
+                        }
+
                         onTextChanged: {
                             root.runnerModel.query = text
                             resultsList.currentIndex = 0
