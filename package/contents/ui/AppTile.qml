@@ -18,9 +18,10 @@ Item {
     property bool highlighted: false
     property bool draggable: false
     property bool dragging: false
+    property bool dragMovedOnce: false
 
     signal clicked()
-    signal contextRequested()
+    signal contextRequested(var item)
     signal dragMoved(real x, real y)
     signal dragEnded()
 
@@ -68,24 +69,38 @@ Item {
         pressAndHoldInterval: 350
         cursorShape: tile.dragging ? Qt.ClosedHandCursor : Qt.PointingHandCursor
 
+        // While reordering, keep the list from scrolling instead
+        preventStealing: tile.dragging
+
         onClicked: (m) => {
             if (m.button === Qt.RightButton)
-                tile.contextRequested()
+                tile.contextRequested(tile)
             else if (!tile.dragging)
                 tile.clicked()
         }
         onPressAndHold: (m) => {
-            if (m.button === Qt.LeftButton && tile.draggable)
+            if (m.button !== Qt.LeftButton)
+                return
+            if (tile.draggable) {
+                tile.dragMovedOnce = false
                 tile.dragging = true
+            } else {
+                tile.contextRequested(tile)      // touch: long-press = right-click
+            }
         }
         onPositionChanged: (m) => {
-            if (tile.dragging)
+            if (tile.dragging) {
+                tile.dragMovedOnce = true
                 tile.dragMoved(m.x, m.y)
+            }
         }
         onReleased: {
             if (tile.dragging) {
                 tile.dragging = false
                 tile.dragEnded()
+                // Long-press then let go without moving = context menu (touch friendly)
+                if (!tile.dragMovedOnce)
+                    tile.contextRequested(tile)
             }
         }
     }

@@ -135,11 +135,19 @@ Item {
         }
     }
 
-    function openContext(favId, pinnedIndex) {
+    // Open next to the item, so it lands in the right place on touch too
+    function openContext(favId, pinnedIndex, item) {
         ctxMenu.favId = favId || ""
         ctxMenu.pinnedIndex = pinnedIndex
-        ctxMenu.popup()
+        if (item)
+            ctxMenu.popup(item, item.width / 2, item.height / 2)
+        else
+            ctxMenu.popup()
     }
+
+    // Touch scrolling feel shared by all lists
+    readonly property real flickVelocity: Kirigami.Units.gridUnit * 250
+    readonly property real flickDecel: Kirigami.Units.gridUnit * 90
 
     // ---------- Power menu ----------
     PlasmaComponents.Menu {
@@ -307,7 +315,11 @@ Item {
                         Layout.fillHeight: !cfg.showRecommended
                         Layout.preferredHeight: cfg.showRecommended ? cellHeight * cfg.pinnedRows : -1
                         clip: true
-                        boundsBehavior: Flickable.StopAtBounds
+                        flickableDirection: Flickable.VerticalFlick
+                        boundsBehavior: Flickable.DragOverBounds
+                        pressDelay: 60
+                        maximumFlickVelocity: full.flickVelocity
+                        flickDeceleration: full.flickDecel
                         cellWidth: Math.floor(width / Math.max(1, cfg.pinnedColumns))
                         cellHeight: cfg.pinnedIconSize + (cfg.showPinnedLabels ? Kirigami.Units.gridUnit * 2.6 * full.fontScale : Kirigami.Units.gridUnit)
                         model: root.rootModel.favoritesModel
@@ -327,7 +339,7 @@ Item {
                             fontScale: full.fontScale
                             draggable: true
                             onClicked: root.launch(pinnedGrid.model, index)
-                            onContextRequested: full.openContext(model.favoriteId, index)
+                            onContextRequested: (item) => full.openContext(model.favoriteId, index, item)
                             onDragMoved: (x, y) => {
                                 const p = mapToItem(pinnedGrid.contentItem, x, y)
                                 const to = pinnedGrid.indexAt(p.x, p.y)
@@ -384,7 +396,7 @@ Item {
                             radius: cfg.tileRadius
                             fontScale: full.fontScale
                             onClicked: root.launch(recentGrid.model, index)
-                            onContextRequested: full.openContext(model.favoriteId, -1)
+                            onContextRequested: (item) => full.openContext(model.favoriteId, -1, item)
                         }
 
                         PlasmaComponents.Label {
@@ -451,7 +463,11 @@ Item {
                             anchors.fill: parent
                             visible: !full.categoriesView
                             clip: true
-                            boundsBehavior: Flickable.StopAtBounds
+                            flickableDirection: Flickable.VerticalFlick
+                            boundsBehavior: Flickable.DragOverBounds
+                            pressDelay: 60
+                            maximumFlickVelocity: full.flickVelocity
+                            flickDeceleration: full.flickDecel
                             model: root.allAppsModel
                             QQC2.ScrollBar.vertical: PlasmaComponents.ScrollBar {}
 
@@ -496,7 +512,7 @@ Item {
                                 radius: cfg.tileRadius
                                 fontScale: full.fontScale
                                 onClicked: root.launch(allList.model, index)
-                                onContextRequested: full.openContext(model.favoriteId, -1)
+                                onContextRequested: (item) => full.openContext(model.favoriteId, -1, item)
                             }
                         }
 
@@ -506,7 +522,11 @@ Item {
                             anchors.fill: parent
                             visible: full.categoriesView
                             clip: true
-                            boundsBehavior: Flickable.StopAtBounds
+                            flickableDirection: Flickable.VerticalFlick
+                            boundsBehavior: Flickable.DragOverBounds
+                            pressDelay: 60
+                            maximumFlickVelocity: full.flickVelocity
+                            flickDeceleration: full.flickDecel
                             model: root.hasCategories ? root.rootModel : null
                             spacing: 2
                             QQC2.ScrollBar.vertical: PlasmaComponents.ScrollBar {}
@@ -561,7 +581,7 @@ Item {
                                         radius: cfg.tileRadius
                                         fontScale: full.fontScale
                                         onClicked: root.launch(catDel.catModel, index)
-                                        onContextRequested: full.openContext(model.favoriteId, -1)
+                                        onContextRequested: (item) => full.openContext(model.favoriteId, -1, item)
                                     }
                                 }
                             }
@@ -655,7 +675,11 @@ Item {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         clip: true
-                        boundsBehavior: Flickable.StopAtBounds
+                        flickableDirection: Flickable.VerticalFlick
+                        boundsBehavior: Flickable.DragOverBounds
+                        pressDelay: 60
+                        maximumFlickVelocity: full.flickVelocity
+                        flickDeceleration: full.flickDecel
                         model: full.searchModel
                         currentIndex: 0
                         highlightMoveDuration: 0
@@ -674,7 +698,7 @@ Item {
                             fontScale: full.fontScale
                             highlighted: ListView.isCurrentItem
                             onClicked: root.launch(resultsList.model, index)
-                            onContextRequested: full.openContext(model.favoriteId, -1)
+                            onContextRequested: (item) => full.openContext(model.favoriteId, -1, item)
                         }
 
                         PlasmaComponents.Label {
@@ -774,11 +798,12 @@ Item {
                     onClicked: root.run(cfg.settingsCommand)
                 }
                 FooterButton {
+                    id: powerButton
                     visible: cfg.showLock || cfg.showSleep || cfg.showLogout || cfg.showRestart || cfg.showShutdown
                     iconName: "system-shutdown"
                     tooltip: i18n("Power")
                     textColor: full.fgColor
-                    onClicked: powerMenu.popup()
+                    onClicked: powerMenu.popup(powerButton, 0, -powerMenu.implicitHeight)
                 }
             }
         }

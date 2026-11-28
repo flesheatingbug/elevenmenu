@@ -19,7 +19,7 @@ Item {
     property bool highlighted: false
 
     signal clicked()
-    signal contextRequested()
+    signal contextRequested(var item)
 
     Rectangle {
         anchors.fill: parent
@@ -67,6 +67,8 @@ Item {
         hoverEnabled: true
         acceptedButtons: Qt.LeftButton | Qt.RightButton
         cursorShape: Qt.PointingHandCursor
-        onClicked: (m) => m.button === Qt.RightButton ? row.contextRequested() : row.clicked()
+        pressAndHoldInterval: 450
+        onClicked: (m) => m.button === Qt.RightButton ? row.contextRequested(row) : row.clicked()
+        onPressAndHold: (m) => { if (m.button === Qt.LeftButton) row.contextRequested(row) }
     }
 }

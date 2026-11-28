@@ -13,7 +13,7 @@ A Windows 11-style start menu for KDE Plasma 6 (CachyOS, Arch, etc.), with a lay
 <sub>Previews use example apps and files. Your menu shows your own apps and your Plasma theme colours.</sub>
 
 ## Download
-**[⬇ elevenmenu-1.1.0.plasmoid](https://github.com/flesheatingbug/elevenmenu/raw/main/dist/elevenmenu-1.1.0.plasmoid)**
+**[⬇ elevenmenu-1.2.0.plasmoid](https://github.com/flesheatingbug/elevenmenu/raw/main/dist/elevenmenu-1.2.0.plasmoid)**
 
 ## Install
     ./install.sh
@@ -28,6 +28,8 @@ It registers as a launcher, so the Meta (Windows) key opens it.
 - **All apps ›** shows every app A–Z (click a letter heading to jump), or grouped **by category**. Use the A–Z / Categories button to switch.
 - Start typing anywhere to search apps, settings, files and more (KRunner). Use the arrow keys and Enter.
 - Drag the corner grip to resize. The size is saved.
+- **Touchscreens:** swipe to scroll any list (with momentum), tap to open, and long-press instead of right-click.
+  On a pinned app, long-press and let go for the menu, or long-press and drag to reorder.
 
 ## Customise (right-click the icon > Configure Eleven Menu…)
 - **General:** panel icon, panel label text, open straight to All apps
