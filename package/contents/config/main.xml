@@ -28,6 +28,8 @@
     <entry name="recommendedMode" type="Int"><default>0</default></entry>
     <entry name="recommendedCount" type="Int"><default>6</default></entry>
     <entry name="listIconSize" type="Int"><default>28</default></entry>
+    <entry name="allAppsView" type="Int"><default>0</default></entry>
+    <entry name="categoriesExpanded" type="Bool"><default>false</default></entry>
     <entry name="showFooter" type="Bool"><default>true</default></entry>
     <entry name="showUser" type="Bool"><default>true</default></entry>
     <entry name="showSettingsButton" type="Bool"><default>true</default></entry>

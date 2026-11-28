@@ -55,18 +55,28 @@ PlasmoidItem {
     // The flat "All applications" list is one row of the root model.
     // Pick the biggest sub-model so this works across Plasma versions.
     property var allAppsModel: null
+    property int allAppsRow: -1          // row of the flat "All applications" list; other rows are categories
     function updateAllApps() {
         let best = null
+        let bestRow = -1
         let bestCount = -1
         for (let i = 0; i < rootModel.count; ++i) {
             const m = rootModel.modelForRow(i)
             if (m && m.count > bestCount) {
                 best = m
+                bestRow = i
                 bestCount = m.count
             }
         }
-        allAppsModel = (best && bestCount >= rootModel.count) ? best : rootModel
+        if (best && bestCount >= rootModel.count) {
+            allAppsModel = best
+            allAppsRow = bestRow
+        } else {
+            allAppsModel = rootModel
+            allAppsRow = -1
+        }
     }
+    readonly property bool hasCategories: allAppsRow >= 0 && rootModel.count > 1
 
     // ---- Helpers ----
 

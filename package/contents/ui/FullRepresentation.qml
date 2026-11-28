@@ -35,6 +35,16 @@ Item {
     // ---------- State ----------
     property string view: cfg.startInAllApps ? "all" : "home"   // "home" | "all"
     readonly property bool searching: searchField.text.length > 0
+    readonly property bool categoriesView: cfg.allAppsView === 1 && root.hasCategories
+    property var openCats: ({})
+    function isCatOpen(name) {
+        return openCats[name] !== undefined ? openCats[name] : cfg.categoriesExpanded
+    }
+    function toggleCat(name) {
+        const o = Object.assign({}, openCats)
+        o[name] = !isCatOpen(name)
+        openCats = o
+    }
     readonly property var searchModel: root.runnerModel.count > 0 ? root.runnerModel.modelForRow(0) : null
 
     focus: true
@@ -43,6 +53,8 @@ Item {
         view = cfg.startInAllApps ? "all" : "home"
         searchField.text = ""
         letterPicker.visible = false
+        openCats = ({})
+        catList.positionViewAtBeginning()
         pinnedGrid.positionViewAtBeginning()
         allList.positionViewAtBeginning()
         if (cfg.showSearch)
@@ -408,6 +420,19 @@ Item {
                         }
                         Item { Layout.fillWidth: true }
                         PillButton {
+                            visible: root.hasCategories
+                            text: full.categoriesView ? i18n("A–Z") : i18n("Categories")
+                            iconName: full.categoriesView ? "view-sort-ascending-name" : "view-list-tree"
+                            iconFirst: true
+                            tooltip: full.categoriesView ? i18n("Show apps alphabetically") : i18n("Group apps by category")
+                            textColor: full.fgColor
+                            fontScale: full.fontScale
+                            onClicked: {
+                                letterPicker.visible = false
+                                cfg.allAppsView = full.categoriesView ? 0 : 1
+                            }
+                        }
+                        PillButton {
                             text: i18n("Back")
                             iconName: "go-previous"
                             iconFirst: true
@@ -424,6 +449,7 @@ Item {
                         ListView {
                             id: allList
                             anchors.fill: parent
+                            visible: !full.categoriesView
                             clip: true
                             boundsBehavior: Flickable.StopAtBounds
                             model: root.allAppsModel
@@ -471,6 +497,73 @@ Item {
                                 fontScale: full.fontScale
                                 onClicked: root.launch(allList.model, index)
                                 onContextRequested: full.openContext(model.favoriteId, -1)
+                            }
+                        }
+
+                        // Categories: collapsible groups
+                        ListView {
+                            id: catList
+                            anchors.fill: parent
+                            visible: full.categoriesView
+                            clip: true
+                            boundsBehavior: Flickable.StopAtBounds
+                            model: root.hasCategories ? root.rootModel : null
+                            spacing: 2
+                            QQC2.ScrollBar.vertical: PlasmaComponents.ScrollBar {}
+
+                            delegate: Column {
+                                id: catDel
+                                readonly property bool isAll: index === root.allAppsRow
+                                readonly property string catName: model.display || ""
+                                readonly property bool open: !isAll && full.isCatOpen(catName)
+                                readonly property var catModel: isAll ? null : root.rootModel.modelForRow(index)
+                                width: catList.width - Kirigami.Units.largeSpacing
+                                visible: !isAll && catModel !== null && catModel.count > 0
+                                height: visible ? implicitHeight : 0
+
+                                AppRow {
+                                    width: parent.width
+                                    height: Math.max(cfg.listIconSize, Kirigami.Units.gridUnit * 2) + Kirigami.Units.largeSpacing * 1.5
+                                    iconSource: model.decoration
+                                    title: catDel.catName
+                                    subtitle: catDel.catModel ? i18np("%1 app", "%1 apps", catDel.catModel.count) : ""
+                                    iconSize: cfg.listIconSize
+                                    textColor: full.fgColor
+                                    hoverColor: full.hoverColor
+                                    radius: cfg.tileRadius
+                                    fontScale: full.fontScale
+                                    highlighted: catDel.open
+                                    onClicked: full.toggleCat(catDel.catName)
+
+                                    Kirigami.Icon {
+                                        anchors.right: parent.right
+                                        anchors.rightMargin: Kirigami.Units.largeSpacing
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        source: catDel.open ? "go-up" : "go-down"
+                                        implicitWidth: Kirigami.Units.iconSizes.small
+                                        implicitHeight: Kirigami.Units.iconSizes.small
+                                        color: full.subtleColor
+                                        isMask: true
+                                    }
+                                }
+
+                                Repeater {
+                                    model: catDel.open ? catDel.catModel : null
+                                    delegate: AppRow {
+                                        x: Kirigami.Units.gridUnit * 1.5
+                                        width: catDel.width - x
+                                        height: Math.max(cfg.listIconSize, Kirigami.Units.gridUnit) + Kirigami.Units.largeSpacing * 1.5
+                                        iconSource: model.decoration
+                                        title: model.display
+                                        iconSize: cfg.listIconSize
+                                        textColor: full.fgColor
+                                        hoverColor: full.hoverColor
+                                        radius: cfg.tileRadius
+                                        fontScale: full.fontScale
+                                        onClicked: root.launch(catDel.catModel, index)
+                                        onContextRequested: full.openContext(model.favoriteId, -1)
+                                    }
+                                }
                             }
                         }
 

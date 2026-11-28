@@ -21,6 +21,8 @@ KCM.SimpleKCM {
     property alias cfg_recommendedMode: recMode.currentIndex
     property alias cfg_recommendedCount: recCount.value
     property alias cfg_listIconSize: listIconSize.value
+    property alias cfg_allAppsView: allAppsView.currentIndex
+    property alias cfg_categoriesExpanded: catsExpanded.checked
     property alias cfg_showFooter: showFooter.checked
     property alias cfg_showUser: showUser.checked
     property alias cfg_showSettingsButton: showSettings.checked
@@ -105,6 +107,19 @@ KCM.SimpleKCM {
             id: listIconSize
             Kirigami.FormData.label: i18n("List icon size:")
             from: 16; to: 64; stepSize: 2
+        }
+
+        // ---- All apps ----
+        Item { Kirigami.FormData.isSection: true; Kirigami.FormData.label: i18n("All apps") }
+        QQC2.ComboBox {
+            id: allAppsView
+            Kirigami.FormData.label: i18n("Show apps:")
+            model: [i18n("Alphabetically (A–Z)"), i18n("By category")]
+        }
+        QQC2.CheckBox {
+            id: catsExpanded
+            text: i18n("Expand all categories when opening")
+            enabled: allAppsView.currentIndex === 1
         }
 
         // ---- Footer ----
