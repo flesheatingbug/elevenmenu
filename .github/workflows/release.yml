@@ -1,0 +1,44 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+    paths: ["package/metadata.json"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read version
+        id: v
+        run: echo "version=$(jq -r .KPlugin.Version package/metadata.json)" >> "$GITHUB_OUTPUT"
+
+      - name: Build .plasmoid
+        run: cd package && zip -r ../elevenmenu.plasmoid .
+
+      - name: Release notes from CHANGELOG.md
+        env:
+          V: ${{ steps.v.outputs.version }}
+        run: |
+          awk -v h="## v$V" '$0==h{f=1;next} /^## /{f=0} f' CHANGELOG.md > notes.md
+          [ -s notes.md ] || echo "Eleven Menu v$V" > notes.md
+          printf '\n---\n**Install:** download `elevenmenu.plasmoid` below, then Add Widgets → Get New Widgets → Install Widget From Local File…\n**Already on 1.3.0 or newer?** Right-click the panel icon → Check for Updates.\n' >> notes.md
+
+      - name: Publish release (skips if this version already exists)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          V: ${{ steps.v.outputs.version }}
+        run: |
+          if gh release view "v$V" >/dev/null 2>&1; then
+            echo "v$V is already released"; exit 0
+          fi
+          gh release create "v$V" elevenmenu.plasmoid \
+            --target "$GITHUB_SHA" \
+            --title "Eleven Menu v$V" \
+            --notes-file notes.md
