@@ -68,7 +68,7 @@
   <group name="Commands">
     <entry name="userCommand" type="String"><default>systemsettings kcm_users</default></entry>
     <entry name="settingsCommand" type="String"><default>systemsettings</default></entry>
-    <entry name="filesCommand" type="String"><default>dolphin</default></entry>
+    <entry name="filesCommand" type="String"><default>xdg-open "$HOME"</default></entry>
     <entry name="lockCommand" type="String"><default>loginctl lock-session</default></entry>
     <entry name="sleepCommand" type="String"><default>systemctl suspend</default></entry>
     <entry name="logoutCommand" type="String"><default>dbus-send --session --type=method_call --dest=org.kde.LogoutPrompt /LogoutPrompt org.kde.LogoutPrompt.promptLogout</default></entry>

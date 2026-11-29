@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.4.0
+- Commands settings are now dropdowns instead of text boxes
+  - File manager, Settings and User picture: pick any installed app
+  - Sleep: sleep, hibernate, hybrid sleep, or sleep then hibernate
+  - Sign out / Restart / Shut down: ask first (KDE dialog) or do it straight away; Restart can also go into UEFI/BIOS setup
+  - "Custom command…" at the bottom of each list for anything else
+
 ## v1.3.2
 - Panel icon is now a smaller, pure white ring by default
 - New Ring colour and Ring size settings (Configure → General), with a live preview
