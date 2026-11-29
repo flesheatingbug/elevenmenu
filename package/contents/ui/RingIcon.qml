@@ -1,21 +1,19 @@
 import QtQuick
-import org.kde.kirigami as Kirigami
 
 // The Eleven Menu ring, drawn natively so it always renders and stays sharp.
-// Proportions match the original artwork: outer ring 91.4% of the box, ring 18.4% thick.
 Item {
     id: ring
-    property color color: Kirigami.Theme.textColor
+    property color color: "#ffffff"
+    property real diameter: Math.min(width, height)
 
     Rectangle {
         anchors.centerIn: parent
-        readonly property real box: Math.min(ring.width, ring.height)
-        width: Math.round(box * 0.914)
+        width: Math.round(ring.diameter)
         height: width
         radius: width / 2
         color: "transparent"
         border.color: ring.color
-        border.width: Math.max(2, Math.round(box * 0.184))
+        border.width: Math.max(2, Math.round(width * 0.22))
         antialiasing: true
     }
 }

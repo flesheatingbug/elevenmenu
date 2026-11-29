@@ -32,10 +32,9 @@ MouseArea {
             // Default: the Eleven Menu ring, in the panel's text colour
             RingIcon {
                 anchors.fill: parent
-                anchors.margins: Math.round(parent.height * 0.08)
                 visible: root.usingDefaultIcon
-                color: Kirigami.Theme.textColor
-                opacity: compact.containsMouse || root.expanded ? 1 : 0.92
+                color: Plasmoid.configuration.iconColor
+                diameter: Math.min(width, height) * Plasmoid.configuration.iconSize / 100
             }
             // Or whatever icon the user picked
             Kirigami.Icon {

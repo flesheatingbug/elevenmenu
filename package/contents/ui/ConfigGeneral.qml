@@ -4,21 +4,29 @@ import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.kde.kcmutils as KCM
 import org.kde.iconthemes as KIconThemes
+import org.kde.kquickcontrols as KQuickControls
 
 KCM.SimpleKCM {
     property alias cfg_icon: iconField.text
+    property alias cfg_iconColor: ringColor.color
+    property alias cfg_iconSize: ringSize.value
     property alias cfg_buttonText: buttonText.text
     property alias cfg_startInAllApps: startAll.checked
 
     Kirigami.FormLayout {
         RowLayout {
             Kirigami.FormData.label: i18n("Panel icon:")
-            Item {
-                implicitWidth: Kirigami.Units.iconSizes.medium
+            Rectangle {
+                // dark tile so the (white) ring is visible in the preview
+                implicitWidth: Kirigami.Units.iconSizes.large
                 implicitHeight: implicitWidth
+                radius: 4
+                color: iconField.text.length === 0 ? "#202028" : "transparent"
                 RingIcon {
                     anchors.fill: parent
                     visible: iconField.text.length === 0
+                    color: ringColor.color
+                    diameter: Math.min(width, height) * ringSize.value / 100
                 }
                 Kirigami.Icon {
                     anchors.fill: parent
@@ -51,6 +59,18 @@ KCM.SimpleKCM {
             text: i18n("Leave empty for the Eleven Menu ring, or try \"cachyos\", \"start-here-kde\" or an image path")
             opacity: 0.7
             font: Kirigami.Theme.smallFont
+        }
+
+        KQuickControls.ColorButton {
+            id: ringColor
+            Kirigami.FormData.label: i18n("Ring colour:")
+            enabled: iconField.text.length === 0
+        }
+        RowLayout {
+            Kirigami.FormData.label: i18n("Ring size:")
+            enabled: iconField.text.length === 0
+            QQC2.Slider { id: ringSize; from: 20; to: 100; stepSize: 1; Layout.preferredWidth: Kirigami.Units.gridUnit * 10 }
+            QQC2.Label { text: i18n("%1% of panel", Math.round(ringSize.value)) }
         }
 
         QQC2.TextField {
