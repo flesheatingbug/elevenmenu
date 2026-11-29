@@ -25,14 +25,25 @@ MouseArea {
         anchors.fill: parent
         spacing: Kirigami.Units.smallSpacing
 
-        Kirigami.Icon {
+        Item {
             Layout.fillHeight: true
             Layout.preferredWidth: height
-            source: root.usingDefaultIcon ? root.defaultIcon : Plasmoid.configuration.icon
-            // The bundled ring follows the panel's text colour (white on dark, dark on light)
-            isMask: root.usingDefaultIcon
-            color: Kirigami.Theme.textColor
-            active: compact.containsMouse || root.expanded
+
+            // Default: the Eleven Menu ring, in the panel's text colour
+            RingIcon {
+                anchors.fill: parent
+                anchors.margins: Math.round(parent.height * 0.08)
+                visible: root.usingDefaultIcon
+                color: Kirigami.Theme.textColor
+                opacity: compact.containsMouse || root.expanded ? 1 : 0.92
+            }
+            // Or whatever icon the user picked
+            Kirigami.Icon {
+                anchors.fill: parent
+                visible: !root.usingDefaultIcon
+                source: Plasmoid.configuration.icon
+                active: compact.containsMouse || root.expanded
+            }
         }
         PlasmaComponents.Label {
             id: label

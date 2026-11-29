@@ -13,12 +13,18 @@ KCM.SimpleKCM {
     Kirigami.FormLayout {
         RowLayout {
             Kirigami.FormData.label: i18n("Panel icon:")
-            Kirigami.Icon {
-                source: iconField.text.length > 0 ? iconField.text : Qt.resolvedUrl("../icons/elevenmenu.svg")
-                isMask: iconField.text.length === 0
-                color: Kirigami.Theme.textColor
+            Item {
                 implicitWidth: Kirigami.Units.iconSizes.medium
                 implicitHeight: implicitWidth
+                RingIcon {
+                    anchors.fill: parent
+                    visible: iconField.text.length === 0
+                }
+                Kirigami.Icon {
+                    anchors.fill: parent
+                    visible: iconField.text.length > 0
+                    source: iconField.text
+                }
             }
             QQC2.TextField {
                 id: iconField

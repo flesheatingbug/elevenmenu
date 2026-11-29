@@ -16,7 +16,7 @@ PlasmoidItem {
     fullRepresentation: FullRepresentation {}
 
     // Bundled ring icon unless the user picked their own
-    readonly property url defaultIcon: Qt.resolvedUrl("../icons/elevenmenu.svg")
+    readonly property url defaultIcon: Qt.resolvedUrl("../icons/elevenmenu.png")
     readonly property bool usingDefaultIcon: cfg.icon.length === 0
     Plasmoid.icon: usingDefaultIcon ? defaultIcon : cfg.icon
     toolTipMainText: i18n("Start")
