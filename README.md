@@ -13,7 +13,7 @@ A Windows 11-style start menu for KDE Plasma 6 (CachyOS, Arch, etc.), with a lay
 <sub>Previews use example apps and files. Your menu shows your own apps and your Plasma theme colours.</sub>
 
 ## Download
-**[⬇ elevenmenu-1.2.0.plasmoid](https://github.com/flesheatingbug/elevenmenu/raw/main/dist/elevenmenu-1.2.0.plasmoid)**
+**[⬇ elevenmenu.plasmoid](https://github.com/flesheatingbug/elevenmenu/raw/main/dist/elevenmenu.plasmoid)** (always the latest version)
 
 ## Install
     ./install.sh
@@ -32,11 +32,12 @@ It registers as a launcher, so the Meta (Windows) key opens it.
   On a pinned app, long-press and let go for the menu, or long-press and drag to reorder.
 
 ## Customise (right-click the icon > Configure Eleven Menu…)
-- **General:** panel icon, panel label text, open straight to All apps
+- **General:** panel icon (defaults to the Eleven Menu ring, which follows your panel's text colour), panel label text, open straight to All apps
 - **Layout:** width/height, grip corner, search on/off and top/bottom, pinned columns/rows/icon size/labels,
   recommended on/off (files, apps or both) and how many, All apps A–Z or by category, footer buttons and power entries
 - **Appearance:** follow the Plasma theme or use your own colours (Win11 dark/light and CachyOS presets),
   background opacity, footer shade, corner radius, text size
+- **Updates:** check GitHub automatically (every N hours), and either show an **Update** button in the menu or install updates by themselves. There's also a **Check for Updates** button, and right-clicking the panel icon gives the same option.
 - **Commands:** what the user, files, settings and power buttons run
 
 ## Uninstall

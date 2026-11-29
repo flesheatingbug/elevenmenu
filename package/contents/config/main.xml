@@ -5,7 +5,7 @@
   <kcfgfile name=""/>
 
   <group name="General">
-    <entry name="icon" type="String"><default>start-here-kde</default></entry>
+    <entry name="icon" type="String"><default></default></entry>
     <entry name="buttonText" type="String"><default></default></entry>
     <entry name="startInAllApps" type="Bool"><default>false</default></entry>
     <entry name="defaultsAdded" type="Bool"><default>false</default></entry>
@@ -52,6 +52,15 @@
     <entry name="tileRadius" type="Int"><default>4</default></entry>
     <entry name="footerShade" type="Int"><default>10</default></entry>
     <entry name="fontScale" type="Int"><default>100</default></entry>
+  </group>
+
+  <group name="Updates">
+    <entry name="autoCheckUpdates" type="Bool"><default>true</default></entry>
+    <entry name="updateCheckHours" type="Int"><default>24</default></entry>
+    <entry name="autoInstallUpdates" type="Bool"><default>false</default></entry>
+    <entry name="lastUpdateCheck" type="String"><default>0</default></entry>
+    <entry name="updateMetaUrl" type="String"><default>https://raw.githubusercontent.com/flesheatingbug/elevenmenu/main/package/metadata.json</default></entry>
+    <entry name="updatePackageUrl" type="String"><default>https://github.com/flesheatingbug/elevenmenu/raw/main/dist/elevenmenu.plasmoid</default></entry>
   </group>
 
   <group name="Commands">

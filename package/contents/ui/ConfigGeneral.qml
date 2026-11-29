@@ -14,19 +14,27 @@ KCM.SimpleKCM {
         RowLayout {
             Kirigami.FormData.label: i18n("Panel icon:")
             Kirigami.Icon {
-                source: iconField.text
+                source: iconField.text.length > 0 ? iconField.text : Qt.resolvedUrl("../icons/elevenmenu.svg")
+                isMask: iconField.text.length === 0
+                color: Kirigami.Theme.textColor
                 implicitWidth: Kirigami.Units.iconSizes.medium
                 implicitHeight: implicitWidth
             }
             QQC2.TextField {
                 id: iconField
                 Layout.preferredWidth: Kirigami.Units.gridUnit * 12
-                placeholderText: "start-here-kde"
+                placeholderText: i18n("Default (ring)")
             }
             QQC2.Button {
                 text: i18n("Choose…")
                 icon.name: "document-open"
                 onClicked: iconDialog.open()
+            }
+            QQC2.Button {
+                text: i18n("Default")
+                icon.name: "edit-undo"
+                enabled: iconField.text.length > 0
+                onClicked: iconField.text = ""
             }
             KIconThemes.IconDialog {
                 id: iconDialog
@@ -34,7 +42,7 @@ KCM.SimpleKCM {
             }
         }
         QQC2.Label {
-            text: i18n("Tip: try \"cachyos\", \"start-here-kde\" or an image path")
+            text: i18n("Leave empty for the Eleven Menu ring, or try \"cachyos\", \"start-here-kde\" or an image path")
             opacity: 0.7
             font: Kirigami.Theme.smallFont
         }

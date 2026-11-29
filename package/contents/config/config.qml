@@ -18,6 +18,11 @@ ConfigModel {
         source: "ConfigAppearance.qml"
     }
     ConfigCategory {
+        name: i18n("Updates")
+        icon: "update-none"
+        source: "ConfigUpdates.qml"
+    }
+    ConfigCategory {
         name: i18n("Commands")
         icon: "system-run"
         source: "ConfigCommands.qml"

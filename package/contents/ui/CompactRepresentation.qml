@@ -28,7 +28,10 @@ MouseArea {
         Kirigami.Icon {
             Layout.fillHeight: true
             Layout.preferredWidth: height
-            source: Plasmoid.configuration.icon
+            source: root.usingDefaultIcon ? root.defaultIcon : Plasmoid.configuration.icon
+            // The bundled ring follows the panel's text colour (white on dark, dark on light)
+            isMask: root.usingDefaultIcon
+            color: Kirigami.Theme.textColor
             active: compact.containsMouse || root.expanded
         }
         PlasmaComponents.Label {

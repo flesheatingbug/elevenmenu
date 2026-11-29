@@ -783,6 +783,18 @@ Item {
 
                 Item { Layout.fillWidth: true }
 
+                PillButton {
+                    visible: root.updaterItem.updateAvailable || root.updaterItem.installing
+                    text: root.updaterItem.installing ? i18n("Updating…") : i18n("Update to %1", root.updaterItem.latestVersion)
+                    iconName: "download"
+                    iconFirst: true
+                    tooltip: root.updaterItem.status
+                    textColor: full.fgColor
+                    fontScale: full.fontScale
+                    Layout.rightMargin: Kirigami.Units.smallSpacing
+                    onClicked: if (!root.updaterItem.installing) root.updaterItem.install()
+                }
+
                 FooterButton {
                     visible: cfg.showFilesButton
                     iconName: "system-file-manager"

@@ -15,7 +15,10 @@ PlasmoidItem {
     compactRepresentation: CompactRepresentation {}
     fullRepresentation: FullRepresentation {}
 
-    Plasmoid.icon: cfg.icon
+    // Bundled ring icon unless the user picked their own
+    readonly property url defaultIcon: Qt.resolvedUrl("../icons/elevenmenu.svg")
+    readonly property bool usingDefaultIcon: cfg.icon.length === 0
+    Plasmoid.icon: usingDefaultIcon ? defaultIcon : cfg.icon
     toolTipMainText: i18n("Start")
     toolTipSubText: ""
 
@@ -131,7 +134,56 @@ PlasmoidItem {
         }
     }
 
+    // ---- Updates ----
+    property alias updaterItem: updater
+    property bool pendingAutoInstall: false
+
+    Updater {
+        id: updater
+        metaUrl: root.cfg.updateMetaUrl
+        packageUrl: root.cfg.updatePackageUrl
+        onChecked: (ok) => {
+            if (!ok)
+                return
+            root.cfg.lastUpdateCheck = String(Date.now())
+            if (updateAvailable && root.cfg.autoInstallUpdates)
+                root.installWhenIdle()
+        }
+    }
+
+    // Don't restart Plasma while the menu is open
+    function installWhenIdle() {
+        if (root.expanded)
+            pendingAutoInstall = true
+        else
+            updater.install()
+    }
+    onExpandedChanged: {
+        if (!expanded && pendingAutoInstall) {
+            pendingAutoInstall = false
+            updater.install()
+        }
+    }
+
+    Timer {
+        id: updateTimer
+        interval: 30000                 // first look 30 s after login, then hourly
+        repeat: true
+        running: root.cfg.autoCheckUpdates
+        onTriggered: {
+            interval = 3600000
+            const last = Number(root.cfg.lastUpdateCheck) || 0
+            if (Date.now() - last >= root.cfg.updateCheckHours * 3600000)
+                updater.check()
+        }
+    }
+
     Plasmoid.contextualActions: [
+        PlasmaCore.Action {
+            text: updater.updateAvailable ? i18n("Update to %1", updater.latestVersion) : i18n("Check for Updates")
+            icon.name: updater.updateAvailable ? "download" : "view-refresh"
+            onTriggered: updater.updateAvailable ? updater.install() : updater.check()
+        },
         PlasmaCore.Action {
             text: i18n("Edit Applications…")
             icon.name: "kmenuedit"
