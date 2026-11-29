@@ -1,0 +1,26 @@
+# Changelog
+
+## v1.3.2
+- Panel icon is now a smaller, pure white ring by default
+- New Ring colour and Ring size settings (Configure → General), with a live preview
+
+## v1.3.1
+- Fixed the default ring icon showing blank in the panel
+
+## v1.3.0
+- New default panel icon: the Eleven Menu ring
+- Automatic updates: Configure → Updates can check GitHub every N hours and either show an Update button in the menu or install updates by themselves
+- Check for Updates in the panel icon's right-click menu
+
+## v1.2.0
+- Touchscreen support: swipe to scroll with momentum, long-press instead of right-click, long-press and drag to reorder pinned apps
+- Menus open next to the item you touched
+
+## v1.1.0
+- All apps can be shown by category (A–Z / Categories button, remembered)
+
+## v1.0.2
+- Search box no longer has a line under it
+
+## v1.0.0
+- First release: Pinned, All apps, Recommended, search, power menu, resizable, customisable
