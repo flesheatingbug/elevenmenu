@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.4.1
+- Fixed: choosing your own background colour had no effect unless "Draw my own background layer" was also ticked. Own colours now always paint the background
+- Fixed: Menu corner radius was hidden inside Plasma's popup frame. The menu background (and footer) now reach the popup's edges, so the rounding shows
+- Tile corner radius now also rounds the All apps / Back / Update buttons and the footer buttons
+- Colour swatches and presets are always clickable; using one switches on your own colours
+
 ## v1.4.0
 - Commands settings are now dropdowns instead of text boxes
   - File manager, Settings and User picture: pick any installed app

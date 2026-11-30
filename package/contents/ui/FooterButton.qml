@@ -1,4 +1,5 @@
 import QtQuick
+import org.kde.plasma.plasmoid
 import org.kde.plasma.components as PlasmaComponents
 import org.kde.kirigami as Kirigami
 
@@ -14,7 +15,7 @@ Rectangle {
 
     implicitWidth: Math.round(Kirigami.Units.gridUnit * 2.2)
     implicitHeight: implicitWidth
-    radius: 4
+    radius: Plasmoid.configuration.tileRadius
     color: mouse.containsMouse ? Qt.rgba(textColor.r, textColor.g, textColor.b, 0.1) : "transparent"
 
     Kirigami.Icon {

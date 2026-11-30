@@ -1,4 +1,5 @@
 import QtQuick
+import org.kde.plasma.plasmoid
 import QtQuick.Layouts
 import org.kde.plasma.components as PlasmaComponents
 import org.kde.kirigami as Kirigami
@@ -18,7 +19,7 @@ Rectangle {
 
     implicitHeight: Math.round(Kirigami.Units.gridUnit * 1.6)
     implicitWidth: content.implicitWidth + Kirigami.Units.largeSpacing * 2
-    radius: 4
+    radius: Plasmoid.configuration.tileRadius
     color: mouse.pressed ? Qt.rgba(textColor.r, textColor.g, textColor.b, 0.04)
          : mouse.containsMouse ? Qt.rgba(textColor.r, textColor.g, textColor.b, 0.14)
          : Qt.rgba(textColor.r, textColor.g, textColor.b, 0.07)

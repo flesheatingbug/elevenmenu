@@ -25,44 +25,51 @@ KCM.SimpleKCM {
         }
         KQuickControls.ColorButton {
             id: bgColor
+            showAlphaChannel: false
+            // Picking a colour switches own colours on
+            onAccepted: useCustom.checked = true
             Kirigami.FormData.label: i18n("Background:")
-            enabled: useCustom.checked
         }
         KQuickControls.ColorButton {
             id: textColor
+            showAlphaChannel: false
+            // Picking a colour switches own colours on
+            onAccepted: useCustom.checked = true
             Kirigami.FormData.label: i18n("Text:")
-            enabled: useCustom.checked
         }
         KQuickControls.ColorButton {
             id: accentColor
+            showAlphaChannel: false
+            // Picking a colour switches own colours on
+            onAccepted: useCustom.checked = true
             Kirigami.FormData.label: i18n("Accent:")
-            enabled: useCustom.checked
         }
         RowLayout {
             Kirigami.FormData.label: i18n("Presets:")
-            enabled: useCustom.checked
             QQC2.Button {
                 text: i18n("Windows 11 dark")
-                onClicked: { bgColor.color = "#202020"; textColor.color = "#ffffff"; accentColor.color = "#4cc2ff"; customBg.checked = true }
+                onClicked: { useCustom.checked = true; bgColor.color = "#202020"; textColor.color = "#ffffff"; accentColor.color = "#4cc2ff"; customBg.checked = true }
             }
             QQC2.Button {
                 text: i18n("Windows 11 light")
-                onClicked: { bgColor.color = "#f3f3f3"; textColor.color = "#1b1b1b"; accentColor.color = "#005fb8"; customBg.checked = true }
+                onClicked: { useCustom.checked = true; bgColor.color = "#f3f3f3"; textColor.color = "#1b1b1b"; accentColor.color = "#005fb8"; customBg.checked = true }
             }
             QQC2.Button {
                 text: i18n("CachyOS")
-                onClicked: { bgColor.color = "#1a1f24"; textColor.color = "#e6f4f1"; accentColor.color = "#00ccaa"; customBg.checked = true }
+                onClicked: { useCustom.checked = true; bgColor.color = "#1a1f24"; textColor.color = "#e6f4f1"; accentColor.color = "#00ccaa"; customBg.checked = true }
             }
         }
 
         Item { Kirigami.FormData.isSection: true; Kirigami.FormData.label: i18n("Background") }
         QQC2.CheckBox {
             id: customBg
-            text: i18n("Draw my own background layer")
+            text: useCustom.checked ? i18n("Draw my own background layer (always on with your own colours)")
+                                    : i18n("Draw my own background layer")
+            enabled: !useCustom.checked
         }
         RowLayout {
             Kirigami.FormData.label: i18n("Opacity:")
-            enabled: customBg.checked
+            enabled: customBg.checked || useCustom.checked
             QQC2.Slider { id: bgOpacity; from: 0; to: 100; stepSize: 1; Layout.preferredWidth: Kirigami.Units.gridUnit * 10 }
             QQC2.Label { text: Math.round(bgOpacity.value) + "%" }
         }
@@ -78,10 +85,24 @@ KCM.SimpleKCM {
             Kirigami.FormData.label: i18n("Menu corner radius:")
             from: 0; to: 40
         }
+        QQC2.Label {
+            Layout.maximumWidth: Kirigami.Units.gridUnit * 22
+            wrapMode: Text.Wrap
+            opacity: 0.7
+            font: Kirigami.Theme.smallFont
+            text: i18n("Rounds the menu's own background. Plasma's popup frame and shadow keep your theme's corners, so very small or very large values may show a little of it at the corners.")
+        }
         QQC2.SpinBox {
             id: tileRadius
             Kirigami.FormData.label: i18n("Tile corner radius:")
             from: 0; to: 24
+        }
+        QQC2.Label {
+            Layout.maximumWidth: Kirigami.Units.gridUnit * 22
+            wrapMode: Text.Wrap
+            opacity: 0.7
+            font: Kirigami.Theme.smallFont
+            text: i18n("Rounds buttons, the search results and app highlights.")
         }
         QQC2.SpinBox {
             id: fontScale

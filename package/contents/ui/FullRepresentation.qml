@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Window
 import QtQuick.Layouts
 import QtQuick.Controls as QQC2
 import org.kde.plasma.plasmoid
@@ -66,11 +67,16 @@ Item {
     Connections {
         target: root
         function onExpandedChanged() {
-            if (root.expanded)
+            if (root.expanded) {
                 full.resetState()
+                Qt.callLater(full.updateEdges)
+            }
         }
     }
-    Component.onCompleted: resetState()
+    Component.onCompleted: {
+        resetState()
+        Qt.callLater(updateEdges)
+    }
 
     // Start typing anywhere -> goes to search
     Keys.onPressed: (event) => {
@@ -87,11 +93,43 @@ Item {
     KCoreAddons.KUser { id: kuser }
 
     // ---------- Background ----------
+    // Own colours always paint the background; the checkbox also allows it with theme colours.
+    readonly property bool drawLayer: cfg.customBackground || cfg.useCustomColors
+
+    // How far Plasma's popup frame extends past this item, so our layer can cover it edge to edge
+    property real edgeL: 0
+    property real edgeT: 0
+    property real edgeR: 0
+    property real edgeB: 0
+    function updateEdges() {
+        const w = full.Window.window
+        if (!w)
+            return
+        const p = full.mapToItem(null, 0, 0)
+        const clamp = v => Math.max(0, Math.min(v, Kirigami.Units.gridUnit * 3))
+        edgeL = clamp(p.x)
+        edgeT = clamp(p.y)
+        edgeR = clamp(w.width - p.x - full.width)
+        edgeB = clamp(w.height - p.y - full.height)
+    }
+    onWidthChanged: Qt.callLater(updateEdges)
+    onHeightChanged: Qt.callLater(updateEdges)
+    Connections {
+        target: full.Window.window
+        function onWidthChanged() { Qt.callLater(full.updateEdges) }
+        function onHeightChanged() { Qt.callLater(full.updateEdges) }
+    }
+
     Rectangle {
-        anchors.fill: parent
-        visible: cfg.customBackground
+        id: bgLayer
+        visible: full.drawLayer
+        x: -full.edgeL
+        y: -full.edgeT
+        width: full.width + full.edgeL + full.edgeR
+        height: full.height + full.edgeT + full.edgeB
         color: Qt.rgba(full.bgColor.r, full.bgColor.g, full.bgColor.b, cfg.backgroundOpacity / 100)
         radius: cfg.cornerRadius
+        antialiasing: true
     }
 
     // ---------- Context menu (shared) ----------
@@ -720,8 +758,12 @@ Item {
 
             Rectangle {
                 anchors.fill: parent
+                anchors.leftMargin: full.drawLayer ? -full.edgeL : 0
+                anchors.rightMargin: full.drawLayer ? -full.edgeR : 0
+                anchors.bottomMargin: full.drawLayer ? -full.edgeB : 0
                 color: full.footerColor
-                radius: cfg.customBackground ? cfg.cornerRadius : 0
+                radius: full.drawLayer ? cfg.cornerRadius : 0
+                antialiasing: true
                 // square off the top corners
                 Rectangle {
                     anchors.top: parent.top
@@ -733,7 +775,8 @@ Item {
             }
             Rectangle {
                 anchors.top: parent.top
-                width: parent.width
+                x: full.drawLayer ? -full.edgeL : 0
+                width: parent.width + (full.drawLayer ? full.edgeL + full.edgeR : 0)
                 height: 1
                 color: Qt.rgba(full.fgColor.r, full.fgColor.g, full.fgColor.b, 0.08)
             }
