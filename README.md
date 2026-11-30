@@ -10,9 +10,9 @@ A Windows 11-style start menu for KDE Plasma 6 (CachyOS, Arch, etc.), with a lay
 | **All apps (A–Z)** | **All apps (categories)** |
 | ![All apps A–Z](screenshots/all-apps.png) | ![All apps by category](screenshots/categories.png) |
 
-**Harbour preset**: matches the [Harbour](https://github.com/flesheatingbug/harbour) file manager (Configure → Appearance → Harbour)
+**Harbour look**: laid out and coloured like the [Harbour](https://github.com/flesheatingbug/harbour) file manager, with a sidebar, toolbar, breadcrumb, icon grid and status bar. Configure → Appearance → **Harbour** preset (or Look: Harbour).
 
-<p align="center"><img src="screenshots/harbour.png" alt="Harbour preset" width="460"></p>
+<p align="center"><img src="screenshots/harbour-layout.png" alt="Harbour look" width="640"></p>
 
 <sub>Previews use example apps and files. Your menu shows your own apps and your Plasma theme colours.</sub>
 

@@ -31,6 +31,9 @@
     <entry name="recommendedCount" type="Int"><default>6</default></entry>
     <entry name="listIconSize" type="Int"><default>28</default></entry>
     <entry name="allAppsView" type="Int"><default>0</default></entry>
+    <entry name="harbourViewMode" type="Int"><default>0</default></entry>
+    <entry name="harbourIconSize" type="Int"><default>48</default></entry>
+    <entry name="harbourSection" type="String"><default>pinned</default></entry>
     <entry name="categoriesExpanded" type="Bool"><default>false</default></entry>
     <entry name="showFooter" type="Bool"><default>true</default></entry>
     <entry name="showUser" type="Bool"><default>true</default></entry>
@@ -55,6 +58,8 @@
     <entry name="footerShade" type="Int"><default>10</default></entry>
     <entry name="fontScale" type="Int"><default>100</default></entry>
     <entry name="searchStyle" type="Int"><default>0</default></entry>
+    <entry name="layoutStyle" type="Int"><default>0</default></entry>
+    <entry name="selectionColor" type="Color"><default>#64748b</default></entry>
   </group>
 
   <group name="Updates">

@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.6.0
+- New **Harbour look** (Configure → Appearance → Look), laid out like the Harbour file manager:
+  - Sidebar with your name, **Apps** (Pinned, All apps, Recent), **Categories** and **System** (Files, Settings, Lock, Sleep, Sign out, Restart, Shut down)
+  - Toolbar with a boxy search box, Icons/List view buttons, Settings and Power
+  - Breadcrumb bar with Back and Up
+  - Big icon grid (or list), with drag-to-reorder for pinned apps
+  - Status bar with item count and an icon-size slider
+- The **Harbour** preset now switches to this look as well as the colours
+- New **Selection** colour (used for the selected sidebar entry)
+- Fixed a slightly darker band at the top of the footer when using your own background
+
 ## v1.5.2
 - About page now links to the GitHub page, and has a Report a Bug link to GitHub issues
 

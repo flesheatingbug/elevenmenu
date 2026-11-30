@@ -20,13 +20,16 @@ Item {
 
     Layout.preferredWidth: liveWidth
     Layout.preferredHeight: liveHeight
-    Layout.minimumWidth: minW
+    Layout.minimumWidth: harbourLayout ? Kirigami.Units.gridUnit * 26 : minW
     Layout.minimumHeight: minH
 
     // ---------- Look ----------
     readonly property color bgColor: cfg.useCustomColors ? cfg.backgroundColor : Kirigami.Theme.backgroundColor
     readonly property color fgColor: cfg.useCustomColors ? cfg.textColor : Kirigami.Theme.textColor
     readonly property color accent: cfg.useCustomColors ? cfg.accentColor : Kirigami.Theme.highlightColor
+    readonly property color selColor: cfg.useCustomColors ? cfg.selectionColor : Kirigami.Theme.highlightColor
+    // 0 = Windows 11 layout, 1 = Harbour layout
+    readonly property bool harbourLayout: cfg.layoutStyle === 1
     readonly property color hoverColor: Qt.rgba(fgColor.r, fgColor.g, fgColor.b, 0.08)
     readonly property color subtleColor: Qt.rgba(fgColor.r, fgColor.g, fgColor.b, 0.65)
     readonly property color footerColor: Qt.rgba(0, 0, 0, cfg.footerShade / 100)
@@ -35,7 +38,7 @@ Item {
 
     // ---------- State ----------
     property string view: cfg.startInAllApps ? "all" : "home"   // "home" | "all"
-    readonly property bool searching: searchField.text.length > 0
+    readonly property bool searching: (harbourLayout ? harbourView.searchText : searchField.text).length > 0
     readonly property bool categoriesView: cfg.allAppsView === 1 && root.hasCategories
     property var openCats: ({})
     function isCatOpen(name) {
@@ -58,7 +61,10 @@ Item {
         catList.positionViewAtBeginning()
         pinnedGrid.positionViewAtBeginning()
         allList.positionViewAtBeginning()
-        if (cfg.showSearch)
+        harbourView.reset()
+        if (harbourLayout)
+            harbourView.searchInput.forceActiveFocus()
+        else if (cfg.showSearch)
             searchField.forceActiveFocus()
         else
             full.forceActiveFocus()
@@ -80,11 +86,12 @@ Item {
 
     // Start typing anywhere -> goes to search
     Keys.onPressed: (event) => {
-        if (!cfg.showSearch)
+        if (!cfg.showSearch && !harbourLayout)
             return
         if (event.text.length > 0 && event.text.trim().length > 0 && !(event.modifiers & Qt.ControlModifier)) {
-            searchField.forceActiveFocus()
-            searchField.text += event.text
+            const input = harbourLayout ? harbourView.searchInput : searchField
+            input.forceActiveFocus()
+            input.text += event.text
             event.accepted = true
         }
     }
@@ -217,9 +224,11 @@ Item {
         }
     }
 
+    // ================= Windows 11 layout =================
     ColumnLayout {
         anchors.fill: parent
         spacing: 0
+        visible: !full.harbourLayout
 
         // ===== Main content =====
         GridLayout {
@@ -761,21 +770,21 @@ Item {
             Layout.fillWidth: true
             Layout.preferredHeight: Math.round(Kirigami.Units.gridUnit * 3.4)
 
-            Rectangle {
+            Item {
                 anchors.fill: parent
                 anchors.leftMargin: full.drawLayer ? -full.edgeL : 0
                 anchors.rightMargin: full.drawLayer ? -full.edgeR : 0
                 anchors.bottomMargin: full.drawLayer ? -full.edgeB : 0
-                color: full.footerColor
-                radius: full.drawLayer ? cfg.cornerRadius : 0
-                antialiasing: true
-                // square off the top corners
+                clip: true
+                // Taller than its clip so only the bottom corners are rounded
                 Rectangle {
-                    anchors.top: parent.top
-                    width: parent.width
-                    height: parent.radius
-                    color: parent.color
-                    visible: parent.radius > 0
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.bottom: parent.bottom
+                    height: parent.height + radius
+                    color: full.footerColor
+                    radius: full.drawLayer ? cfg.cornerRadius : 0
+                    antialiasing: true
                 }
             }
             Rectangle {
@@ -867,6 +876,19 @@ Item {
                 }
             }
         }
+    }
+
+    // ================= Harbour layout =================
+    HarbourView {
+        id: harbourView
+        anchors.fill: parent
+        visible: full.harbourLayout
+        fgColor: full.fgColor
+        subtleColor: full.subtleColor
+        hoverColor: full.hoverColor
+        accent: full.accent
+        selColor: full.selColor
+        fontScale: full.fontScale
     }
 
     // ---------- Resize grip ----------

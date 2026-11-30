@@ -17,9 +17,13 @@ KCM.SimpleKCM {
     property alias cfg_footerShade: footerShade.value
     property alias cfg_fontScale: fontScale.value
     property alias cfg_searchStyle: searchStyle.currentIndex
+    property alias cfg_layoutStyle: layoutStyle.currentIndex
+    property alias cfg_selectionColor: selColor.color
 
     // One-click looks: colours plus shape
-    function applyPreset(bg, fg, acc, opacity, shade, corner, tile, search) {
+    function applyPreset(bg, fg, acc, opacity, shade, corner, tile, search, look, sel) {
+        layoutStyle.currentIndex = look
+        selColor.color = sel
         useCustom.checked = true
         customBg.checked = true
         bgColor.color = bg
@@ -33,6 +37,20 @@ KCM.SimpleKCM {
     }
 
     Kirigami.FormLayout {
+        QQC2.ComboBox {
+            id: layoutStyle
+            Kirigami.FormData.label: i18n("Look:")
+            model: [i18n("Windows 11 (pinned grid, recommended, footer)"), i18n("Harbour (sidebar, toolbar, icon grid)")]
+        }
+        QQC2.Label {
+            visible: layoutStyle.currentIndex === 1
+            Layout.maximumWidth: Kirigami.Units.gridUnit * 22
+            wrapMode: Text.Wrap
+            opacity: 0.7
+            font: Kirigami.Theme.smallFont
+            text: i18n("Tip: the Harbour look works best wider, around 900 × 650 (Layout page, or drag the corner grip).")
+        }
+
         Item { Kirigami.FormData.isSection: true; Kirigami.FormData.label: i18n("Colours") }
         QQC2.CheckBox {
             id: useCustom
@@ -53,30 +71,37 @@ KCM.SimpleKCM {
             showAlphaChannel: false
             Kirigami.FormData.label: i18n("Accent:")
         }
+        KQuickControls.ColorButton {
+            id: selColor
+            Kirigami.FormData.label: i18n("Selection:")
+            showAlphaChannel: false
+        }
+
         // Picking a colour switches own colours on (ignored if this Plasma's ColorButton lacks the signal)
         Connections { target: bgColor; ignoreUnknownSignals: true; function onAccepted() { useCustom.checked = true } }
         Connections { target: textColor; ignoreUnknownSignals: true; function onAccepted() { useCustom.checked = true } }
         Connections { target: accentColor; ignoreUnknownSignals: true; function onAccepted() { useCustom.checked = true } }
+        Connections { target: selColor; ignoreUnknownSignals: true; function onAccepted() { useCustom.checked = true } }
 
         RowLayout {
             Kirigami.FormData.label: i18n("Presets:")
             QQC2.Button {
                 text: i18n("Windows 11 dark")
-                onClicked: applyPreset("#202020", "#ffffff", "#4cc2ff", 92, 10, 8, 4, 0)
+                onClicked: applyPreset("#202020", "#ffffff", "#4cc2ff", 92, 10, 8, 4, 0, 0, "#3d3d3d")
             }
             QQC2.Button {
                 text: i18n("Windows 11 light")
-                onClicked: applyPreset("#f3f3f3", "#1b1b1b", "#005fb8", 92, 4, 8, 4, 0)
+                onClicked: applyPreset("#f3f3f3", "#1b1b1b", "#005fb8", 92, 4, 8, 4, 0, 0, "#cfd8e6")
             }
             QQC2.Button {
                 text: i18n("CachyOS")
-                onClicked: applyPreset("#1a1f24", "#e6f4f1", "#00ccaa", 92, 10, 8, 4, 0)
+                onClicked: applyPreset("#1a1f24", "#e6f4f1", "#00ccaa", 92, 10, 8, 4, 0, 0, "#1f6f62")
             }
             QQC2.Button {
                 text: i18n("Harbour")
                 icon.name: "system-file-manager"
-                // Matches the Harbour file manager: graphite, solid, darker sidebar-style footer, boxy search
-                onClicked: applyPreset("#2a2b2e", "#e8e8e9", "#5399fa", 100, 17, 10, 6, 1)
+                // The whole Harbour look: its layout plus graphite colours, slate selection, boxy search
+                onClicked: applyPreset("#2a2b2e", "#e8e8e9", "#5399fa", 100, 17, 10, 6, 1, 1, "#64748b")
             }
         }
 
