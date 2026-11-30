@@ -22,18 +22,18 @@ Window {
     flags: Qt.FramelessWindowHint
     color: "transparent"
     visible: false
-    width: menu.width + pad * 2
-    height: menu.height + pad * 2
+    // The window covers the whole screen except the panel and never changes size, so
+    // resizing the menu (drawn inside it) can't make the window jump under the cursor.
+    width: screen ? screen.width : 1920
+    height: screen ? screen.height : 1080
 
     LayerShell.Window.scope: "elevenmenu"
     LayerShell.Window.layer: LayerShell.Window.LayerTop
     LayerShell.Window.keyboardInteractivity: LayerShell.Window.KeyboardInteractivityOnDemand
+    // 0 = keep clear of the panel's reserved space
     LayerShell.Window.exclusionZone: 0
-    LayerShell.Window.anchors: loc === PlasmaCore.Types.BottomEdge ? LayerShell.Window.AnchorBottom
-                             : loc === PlasmaCore.Types.TopEdge ? LayerShell.Window.AnchorTop
-                             : loc === PlasmaCore.Types.LeftEdge ? LayerShell.Window.AnchorLeft
-                             : loc === PlasmaCore.Types.RightEdge ? LayerShell.Window.AnchorRight
-                             : 0
+    LayerShell.Window.anchors: LayerShell.Window.AnchorTop | LayerShell.Window.AnchorBottom
+                             | LayerShell.Window.AnchorLeft | LayerShell.Window.AnchorRight
 
     function toggle() {
         const pw = root.anchorItem ? root.anchorItem.Window.window : null
@@ -44,7 +44,7 @@ Window {
         requestActivate()
     }
 
-    // Clicks in the transparent margin close it
+    // Clicks anywhere outside the menu close it
     MouseArea {
         anchors.fill: parent
         acceptedButtons: Qt.AllButtons
@@ -54,10 +54,15 @@ Window {
     FullRepresentation {
         id: menu
         framed: false
-        x: win.pad
-        y: win.pad
-        width: liveWidth
-        height: liveHeight
+        width: Math.min(liveWidth, win.width - win.pad * 2)
+        height: Math.min(liveHeight, win.height - win.pad * 2)
+        // Sit against the panel's edge, centred along it
+        x: win.loc === PlasmaCore.Types.LeftEdge ? win.pad
+         : win.loc === PlasmaCore.Types.RightEdge ? win.width - width - win.pad
+         : Math.round((win.width - width) / 2)
+        y: win.loc === PlasmaCore.Types.TopEdge ? win.pad
+         : win.loc === PlasmaCore.Types.BottomEdge ? win.height - height - win.pad
+         : Math.round((win.height - height) / 2)
         // Which sides stay put while the user drags an edge to resize
         hFixed: win.loc === PlasmaCore.Types.LeftEdge ? "left" : win.loc === PlasmaCore.Types.RightEdge ? "right" : "center"
         vFixed: win.loc === PlasmaCore.Types.BottomEdge ? "bottom" : win.loc === PlasmaCore.Types.TopEdge ? "top" : "center"

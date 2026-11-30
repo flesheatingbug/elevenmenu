@@ -1,5 +1,8 @@
 # Changelog
 
+## v1.8.2
+- Fixed: resizing the centred menu by its edges glitched and jumped. The centred window now stays a fixed size (the screen above the panel) and only the menu inside it resizes
+
 ## v1.8.1
 - Fixed: after turning "Centre the menu on screen" off, the Meta key opened a popup with just a big start icon in it. Switching between centred and normal now works without restarting Plasma
 
