@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.7.1
+- Fixed: the centred menu opened in the top-left corner on Wayland. It now opens in a see-through full-screen layer (like KDE's Application Dashboard) with the menu drawn centred above the panel; click anywhere outside it to close
+- In centred mode the menu draws its own background, outline and shadow
+
 ## v1.7.0
 - The menu now opens **centred** along the panel's edge, like Windows 11, wherever the button sits on the panel (vertical panels centre it top-to-bottom)
 - Turn it off in Configure → General → Position to go back to Plasma's normal popup next to the button

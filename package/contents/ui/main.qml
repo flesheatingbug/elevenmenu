@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Window
 import QtQuick.Layouts
 import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
@@ -74,45 +75,54 @@ PlasmoidItem {
         id: centeredLoader
         active: root.centered
         sourceComponent: Component {
-            PlasmaCore.Dialog {
-                id: dlg
+            // Full-screen, see-through window (the same window type KDE's Application Dashboard uses).
+            // The menu is drawn centred inside it; clicking anywhere else closes it.
+            Kicker.DashboardWindow {
+                id: dash
                 property real lastHidden: 0
-                visible: false
-                flags: Qt.WindowStaysOnTopHint
-                hideOnWindowDeactivate: true
-                location: Plasmoid.location === PlasmaCore.Types.TopEdge || Plasmoid.location === PlasmaCore.Types.BottomEdge
-                          || Plasmoid.location === PlasmaCore.Types.LeftEdge || Plasmoid.location === PlasmaCore.Types.RightEdge
-                          ? Plasmoid.location : PlasmaCore.Types.Floating
+                backgroundColor: "transparent"
+                visualParent: root.anchorItem
+                onKeyEscapePressed: root.closeMenu()
 
-                mainItem: FullRepresentation {
-                    id: centeredMenu
-                    width: liveWidth
-                    height: liveHeight
-                }
+                mainItem: Item {
+                    id: stage
 
-                function place() {
-                    const a = root.anchorItem
-                    if (!a)
-                        return
-                    const scr = a.Screen
-                    const p = popupPosition(a, Qt.size(width, height), Qt.AlignCenter)
-                    let nx = p.x
-                    let ny = p.y
-                    const loc = Plasmoid.location
-                    if (loc === PlasmaCore.Types.LeftEdge || loc === PlasmaCore.Types.RightEdge) {
-                        ny = scr.virtualY + Math.round((scr.height - height) / 2)
-                    } else {
-                        nx = scr.virtualX + Math.round((scr.width - width) / 2)
+                    readonly property int loc: Plasmoid.location
+                    readonly property bool sidePanel: loc === PlasmaCore.Types.LeftEdge || loc === PlasmaCore.Types.RightEdge
+                    readonly property var panelWindow: root.anchorItem ? root.anchorItem.Window.window : null
+                    readonly property real panelThickness: panelWindow ? (sidePanel ? panelWindow.width : panelWindow.height) : 48
+                    readonly property real gap: Kirigami.Units.largeSpacing * 2
+
+                    // Click outside the menu = close
+                    MouseArea {
+                        anchors.fill: parent
+                        acceptedButtons: Qt.AllButtons
+                        onClicked: root.closeMenu()
                     }
-                    x = nx
-                    y = ny
+
+                    FullRepresentation {
+                        id: centeredMenu
+                        framed: false
+                        width: liveWidth
+                        height: liveHeight
+                        x: stage.loc === PlasmaCore.Types.LeftEdge ? stage.panelThickness + stage.gap
+                         : stage.loc === PlasmaCore.Types.RightEdge ? stage.width - width - stage.panelThickness - stage.gap
+                         : Math.round((stage.width - width) / 2)
+                        y: stage.loc === PlasmaCore.Types.TopEdge ? stage.panelThickness + stage.gap
+                         : stage.loc === PlasmaCore.Types.BottomEdge ? stage.height - height - stage.panelThickness - stage.gap
+                         : Math.round((stage.height - height) / 2)
+
+                        // Clicks on empty parts of the menu shouldn't fall through and close it
+                        MouseArea {
+                            anchors.fill: parent
+                            z: -1
+                            acceptedButtons: Qt.AllButtons
+                        }
+                    }
                 }
 
-                onWidthChanged: if (visible) place()
-                onHeightChanged: if (visible) place()
                 onVisibleChanged: {
                     if (visible) {
-                        place()
                         requestActivate()
                         root.menuOpened()
                     } else {
@@ -123,83 +133,10 @@ PlasmoidItem {
                         }
                     }
                 }
+                // Switching to another window closes the menu
+                onActiveChanged: if (!active && visible) visible = false
             }
         }
-    }
-
-    // Bundled ring icon unless the user picked their own
-    readonly property url defaultIcon: Qt.resolvedUrl("../icons/elevenmenu.png")
-    readonly property bool usingDefaultIcon: cfg.icon.length === 0
-    Plasmoid.icon: usingDefaultIcon ? defaultIcon : cfg.icon
-    toolTipMainText: i18n("Start")
-    toolTipSubText: ""
-
-    // ---- Data models (same back-end the stock KDE launchers use) ----
-
-    property Kicker.RootModel rootModel: Kicker.RootModel {
-        autoPopulate: true
-        appletInterface: root
-        flat: true
-        sorted: true
-        showSeparators: false
-        showTopLevelItems: false
-        showAllApps: true
-        showRecentApps: false
-        showRecentDocs: false
-        showPowerSession: false
-
-        Component.onCompleted: {
-            favoritesModel.initForClient("io.github.flesheatingbug.elevenmenu.favorites.instance-" + Plasmoid.id)
-        }
-        onRefreshed: root.updateAllApps()
-        onCountChanged: root.updateAllApps()
-    }
-
-    property Kicker.RunnerModel runnerModel: Kicker.RunnerModel {
-        appletInterface: root
-        favoritesModel: root.rootModel.favoritesModel
-        mergeResults: true
-    }
-
-    property Kicker.RecentUsageModel recentModel: Kicker.RecentUsageModel {
-        shownItems: root.cfg.recommendedMode === 1 ? Kicker.RecentUsageModel.OnlyApps
-                  : root.cfg.recommendedMode === 2 ? Kicker.RecentUsageModel.AppsAndDocs
-                  : Kicker.RecentUsageModel.OnlyDocs
-    }
-
-    // The flat "All applications" list is one row of the root model.
-    // Pick the biggest sub-model so this works across Plasma versions.
-    property var allAppsModel: null
-    property int allAppsRow: -1          // row of the flat "All applications" list; other rows are categories
-    function updateAllApps() {
-        let best = null
-        let bestRow = -1
-        let bestCount = -1
-        for (let i = 0; i < rootModel.count; ++i) {
-            const m = rootModel.modelForRow(i)
-            if (m && m.count > bestCount) {
-                best = m
-                bestRow = i
-                bestCount = m.count
-            }
-        }
-        if (best && bestCount >= rootModel.count) {
-            allAppsModel = best
-            allAppsRow = bestRow
-        } else {
-            allAppsModel = rootModel
-            allAppsRow = -1
-        }
-    }
-    readonly property bool hasCategories: allAppsRow >= 0 && rootModel.count > 1
-
-    // ---- Helpers ----
-
-    P5Support.DataSource {
-        id: executable
-        engine: "executable"
-        connectedSources: []
-        onNewData: (sourceName, data) => disconnectSource(sourceName)
     }
 
     function run(cmd) {

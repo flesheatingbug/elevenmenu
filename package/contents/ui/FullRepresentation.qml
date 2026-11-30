@@ -99,7 +99,8 @@ Item {
 
     // ---------- Background ----------
     // Own colours always paint the background; the checkbox also allows it with theme colours.
-    readonly property bool drawLayer: cfg.customBackground || cfg.useCustomColors
+    property bool framed: true
+    readonly property bool drawLayer: !framed || cfg.customBackground || cfg.useCustomColors
 
     // How far Plasma's popup frame extends past this item, so our layer can cover it edge to edge
     property real edgeL: 0
@@ -107,6 +108,10 @@ Item {
     property real edgeR: 0
     property real edgeB: 0
     function updateEdges() {
+        if (!framed) {
+            edgeL = edgeT = edgeR = edgeB = 0
+            return
+        }
         const w = full.Window.window
         if (!w)
             return
@@ -125,8 +130,26 @@ Item {
         function onHeightChanged() { Qt.callLater(full.updateEdges) }
     }
 
+    // Soft shadow + outline when there's no Plasma frame (centred mode)
+    Repeater {
+        model: full.framed ? 0 : 6
+        delegate: Rectangle {
+            readonly property real spread: (index + 1) * 3
+            x: -spread
+            y: -spread + 4
+            width: full.width + spread * 2
+            height: full.height + spread * 2
+            radius: cfg.cornerRadius + spread
+            color: "transparent"
+            border.width: 3
+            border.color: Qt.rgba(0, 0, 0, 0.10 - index * 0.015)
+        }
+    }
+
     Rectangle {
         id: bgLayer
+        border.width: full.framed ? 0 : 1
+        border.color: Qt.rgba(full.fgColor.r, full.fgColor.g, full.fgColor.b, 0.10)
         visible: full.drawLayer
         x: -full.edgeL
         y: -full.edgeT
