@@ -72,11 +72,9 @@ Item {
 
     Connections {
         target: root
-        function onExpandedChanged() {
-            if (root.expanded) {
-                full.resetState()
-                Qt.callLater(full.updateEdges)
-            }
+        function onMenuOpened() {
+            full.resetState()
+            Qt.callLater(full.updateEdges)
         }
     }
     Component.onCompleted: {
@@ -95,7 +93,7 @@ Item {
             event.accepted = true
         }
     }
-    Keys.onEscapePressed: root.expanded = false
+    Keys.onEscapePressed: root.closeMenu()
 
     KCoreAddons.KUser { id: kuser }
 
@@ -309,7 +307,7 @@ Item {
                             else if (full.view === "all")
                                 full.view = "home"
                             else
-                                root.expanded = false
+                                root.closeMenu()
                         }
                     }
                     Kirigami.Icon {

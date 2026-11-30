@@ -12,6 +12,7 @@ KCM.SimpleKCM {
     property alias cfg_iconSize: ringSize.value
     property alias cfg_buttonText: buttonText.text
     property alias cfg_startInAllApps: startAll.checked
+    property alias cfg_centerMenu: centerMenu.checked
 
     Kirigami.FormLayout {
         RowLayout {
@@ -77,6 +78,21 @@ KCM.SimpleKCM {
             id: buttonText
             Kirigami.FormData.label: i18n("Panel label:")
             placeholderText: i18n("(none — icon only)")
+        }
+
+        QQC2.CheckBox {
+            id: centerMenu
+            Kirigami.FormData.label: i18n("Position:")
+            text: i18n("Centre the menu on screen")
+        }
+        QQC2.Label {
+            Layout.maximumWidth: Kirigami.Units.gridUnit * 22
+            wrapMode: Text.Wrap
+            opacity: 0.7
+            font: Kirigami.Theme.smallFont
+            text: centerMenu.checked
+                  ? i18n("Opens in the middle of the panel's edge, like Windows 11, wherever the button sits on the panel.")
+                  : i18n("Opens next to the panel button (Plasma's normal popup).")
         }
 
         QQC2.CheckBox {

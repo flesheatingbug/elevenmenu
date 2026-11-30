@@ -369,7 +369,7 @@ Item {
                                 if (text.length > 0)
                                     text = ""
                                 else
-                                    root.expanded = false
+                                    root.closeMenu()
                             }
                         }
                         Kirigami.Icon {
@@ -407,7 +407,7 @@ Item {
                     tooltip: i18n("Configure Eleven Menu…")
                     fgColor: hv.fgColor; cornerRadius: hv.cfg.tileRadius
                     onClicked: {
-                        root.expanded = false
+                        root.closeMenu()
                         const a = Plasmoid.internalAction("configure")
                         if (a)
                             a.trigger()

@@ -11,9 +11,121 @@ PlasmoidItem {
 
     readonly property var cfg: Plasmoid.configuration
 
-    preferredRepresentation: compactRepresentation
-    compactRepresentation: CompactRepresentation {}
-    fullRepresentation: FullRepresentation {}
+    // ---- Where the menu opens ----
+    // Normal: Plasma's own popup next to the panel button.
+    // Centred: the panel shows just the button, and the menu opens in our own window,
+    // centred along the panel's screen edge (the same trick KDE's Application Dashboard uses).
+    readonly property bool centered: cfg.centerMenu
+
+    Component { id: buttonComponent; CompactRepresentation {} }
+    Component { id: menuComponent; FullRepresentation {} }
+
+    preferredRepresentation: centered ? fullRepresentation : compactRepresentation
+    compactRepresentation: centered ? null : buttonComponent
+    fullRepresentation: centered ? buttonComponent : menuComponent
+    switchWidth: centered || !fullRepresentationItem ? 0 : fullRepresentationItem.Layout.minimumWidth
+    switchHeight: centered || !fullRepresentationItem ? 0 : fullRepresentationItem.Layout.minimumHeight
+
+    // True while the menu is showing, in either mode
+    readonly property bool menuShown: centered ? (centeredLoader.item !== null && centeredLoader.item.visible) : expanded
+    signal menuOpened()
+    onExpandedChanged: {
+        if (expanded && !centered)
+            menuOpened()
+        if (!expanded && pendingAutoInstall && !centered) {
+            pendingAutoInstall = false
+            updater.install()
+        }
+    }
+
+    function closeMenu() {
+        if (centeredLoader.item)
+            centeredLoader.item.visible = false
+        root.expanded = false
+    }
+    function toggleMenu() {
+        if (!centered) {
+            root.expanded = !root.expanded
+            return
+        }
+        const dlg = centeredLoader.item
+        if (!dlg)
+            return
+        // A click on the panel button first takes focus from the menu, which hides it;
+        // don't immediately reopen it in that case.
+        if (!dlg.visible && Date.now() - dlg.lastHidden < 300)
+            return
+        dlg.visible = !dlg.visible
+    }
+
+    // Meta key / global shortcut
+    Connections {
+        target: Plasmoid
+        function onActivated() {
+            if (root.centered)
+                root.toggleMenu()
+        }
+    }
+
+    // The panel button, so the centred window knows which screen and edge to use
+    property Item anchorItem: null
+
+    Loader {
+        id: centeredLoader
+        active: root.centered
+        sourceComponent: Component {
+            PlasmaCore.Dialog {
+                id: dlg
+                property real lastHidden: 0
+                visible: false
+                flags: Qt.WindowStaysOnTopHint
+                hideOnWindowDeactivate: true
+                location: Plasmoid.location === PlasmaCore.Types.TopEdge || Plasmoid.location === PlasmaCore.Types.BottomEdge
+                          || Plasmoid.location === PlasmaCore.Types.LeftEdge || Plasmoid.location === PlasmaCore.Types.RightEdge
+                          ? Plasmoid.location : PlasmaCore.Types.Floating
+
+                mainItem: FullRepresentation {
+                    id: centeredMenu
+                    width: liveWidth
+                    height: liveHeight
+                }
+
+                function place() {
+                    const a = root.anchorItem
+                    if (!a)
+                        return
+                    const scr = a.Screen
+                    const p = popupPosition(a, Qt.size(width, height), Qt.AlignCenter)
+                    let nx = p.x
+                    let ny = p.y
+                    const loc = Plasmoid.location
+                    if (loc === PlasmaCore.Types.LeftEdge || loc === PlasmaCore.Types.RightEdge) {
+                        ny = scr.virtualY + Math.round((scr.height - height) / 2)
+                    } else {
+                        nx = scr.virtualX + Math.round((scr.width - width) / 2)
+                    }
+                    x = nx
+                    y = ny
+                }
+
+                onWidthChanged: if (visible) place()
+                onHeightChanged: if (visible) place()
+                onVisibleChanged: {
+                    if (visible) {
+                        place()
+                        requestActivate()
+                        root.menuOpened()
+                    } else {
+                        lastHidden = Date.now()
+                        if (root.pendingAutoInstall) {
+                            root.pendingAutoInstall = false
+                            updater.install()
+                        }
+                    }
+                }
+            }
+        }
+    }
 
     // Bundled ring icon unless the user picked their own
     readonly property url defaultIcon: Qt.resolvedUrl("../icons/elevenmenu.png")
@@ -94,14 +206,14 @@ PlasmoidItem {
         if (!cmd || cmd.trim().length === 0)
             return
         executable.connectSource(cmd)
-        root.expanded = false
+        root.closeMenu()
     }
 
     function launch(model, index) {
         if (!model)
             return
         model.trigger(index, "", null)
-        root.expanded = false
+        root.closeMenu()
     }
 
     function isPinned(favId) {
@@ -153,18 +265,11 @@ PlasmoidItem {
 
     // Don't restart Plasma while the menu is open
     function installWhenIdle() {
-        if (root.expanded)
+        if (root.menuShown)
             pendingAutoInstall = true
         else
             updater.install()
     }
-    onExpandedChanged: {
-        if (!expanded && pendingAutoInstall) {
-            pendingAutoInstall = false
-            updater.install()
-        }
-    }
-
     Timer {
         id: updateTimer
         interval: 30000                 // first look 30 s after login, then hourly

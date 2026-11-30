@@ -18,8 +18,14 @@ MouseArea {
     Layout.preferredHeight: Layout.minimumHeight
 
     hoverEnabled: true
+    Component.onCompleted: root.anchorItem = compact
     onPressed: wasExpanded = root.expanded
-    onClicked: root.expanded = !wasExpanded
+    onClicked: {
+        if (root.centered)
+            root.toggleMenu()
+        else
+            root.expanded = !wasExpanded
+    }
 
     RowLayout {
         anchors.fill: parent
@@ -41,7 +47,7 @@ MouseArea {
                 anchors.fill: parent
                 visible: !root.usingDefaultIcon
                 source: Plasmoid.configuration.icon
-                active: compact.containsMouse || root.expanded
+                active: compact.containsMouse || root.menuShown
             }
         }
         PlasmaComponents.Label {

@@ -10,6 +10,7 @@
     <entry name="iconSize" type="Int"><default>38</default></entry>
     <entry name="buttonText" type="String"><default></default></entry>
     <entry name="startInAllApps" type="Bool"><default>false</default></entry>
+    <entry name="centerMenu" type="Bool"><default>true</default></entry>
     <entry name="defaultsAdded" type="Bool"><default>false</default></entry>
   </group>
 

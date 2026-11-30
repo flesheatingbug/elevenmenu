@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.7.0
+- The menu now opens **centred** along the panel's edge, like Windows 11, wherever the button sits on the panel (vertical panels centre it top-to-bottom)
+- Turn it off in Configure → General → Position to go back to Plasma's normal popup next to the button
+
 ## v1.6.0
 - New **Harbour look** (Configure → Appearance → Look), laid out like the Harbour file manager:
   - Sidebar with your name, **Apps** (Pinned, All apps, Recent), **Categories** and **System** (Files, Settings, Lock, Sleep, Sign out, Restart, Shut down)

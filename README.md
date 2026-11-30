@@ -36,7 +36,7 @@ It registers as a launcher, so the Meta (Windows) key opens it.
   On a pinned app, long-press and let go for the menu, or long-press and drag to reorder.
 
 ## Customise (right-click the icon > Configure Eleven Menu…)
-- **General:** panel icon (defaults to the Eleven Menu ring, which follows your panel's text colour), panel label text, open straight to All apps
+- **General:** centre the menu on screen or open it next to the button, panel icon (defaults to the Eleven Menu ring, which follows your panel's text colour), panel label text, open straight to All apps
 - **Layout:** width/height, grip corner, search on/off and top/bottom, pinned columns/rows/icon size/labels,
   recommended on/off (files, apps or both) and how many, All apps A–Z or by category, footer buttons and power entries
 - **Appearance:** follow the Plasma theme or use your own colours (Windows 11 dark/light, CachyOS and Harbour presets),
