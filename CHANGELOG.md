@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.7.4
+- Fixed: since 1.7.1 the menu was empty and apps/commands wouldn't launch, because the app lists, search, recent files and launcher code had been accidentally removed. All restored
+- Fixed: the panel icon settings removed by the same mistake
+- The centred menu window is now created after startup, avoiding errors at login
+
 ## v1.7.3
 - Centred menu: no more blurred full-screen background, and the menu's contents should now show. It uses a plain see-through window instead of KDE's dashboard window
 - The centred menu shrinks to fit if it's set bigger than the screen

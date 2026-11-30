@@ -17,6 +17,8 @@ PlasmoidItem {
     // Centred: the panel shows just the button, and the menu opens in our own window,
     // centred along the panel's screen edge (the same trick KDE's Application Dashboard uses).
     readonly property bool centered: cfg.centerMenu
+    property bool ready: false
+    Component.onCompleted: ready = true
 
     Component { id: buttonComponent; CompactRepresentation {} }
     Component { id: menuComponent; FullRepresentation {} }
@@ -31,9 +33,9 @@ PlasmoidItem {
     readonly property bool menuShown: centered ? (centeredLoader.item !== null && centeredLoader.item.visible) : expanded
     signal menuOpened()
     onExpandedChanged: {
-        if (expanded && !centered)
+        if (root.expanded && !centered)
             menuOpened()
-        if (!expanded && pendingAutoInstall && !centered) {
+        if (!root.expanded && pendingAutoInstall && !centered) {
             pendingAutoInstall = false
             updater.install()
         }
@@ -77,7 +79,8 @@ PlasmoidItem {
 
     Loader {
         id: centeredLoader
-        active: root.centered
+        // Built after startup, once the app lists below exist
+        active: root.centered && root.ready
         sourceComponent: Component {
             // Plain see-through full-screen window. The menu is drawn centred above the panel edge;
             // clicking anywhere else closes it.
@@ -150,6 +153,81 @@ PlasmoidItem {
                 onActiveChanged: if (!active && visible) close()
             }
         }
+    }
+
+    // Bundled ring icon unless the user picked their own
+    readonly property url defaultIcon: Qt.resolvedUrl("../icons/elevenmenu.png")
+    readonly property bool usingDefaultIcon: cfg.icon.length === 0
+    Plasmoid.icon: usingDefaultIcon ? defaultIcon : cfg.icon
+    toolTipMainText: i18n("Start")
+    toolTipSubText: ""
+
+    // ---- Data models (same back-end the stock KDE launchers use) ----
+
+    property Kicker.RootModel rootModel: Kicker.RootModel {
+        autoPopulate: true
+        appletInterface: root
+        flat: true
+        sorted: true
+        showSeparators: false
+        showTopLevelItems: false
+        showAllApps: true
+        showRecentApps: false
+        showRecentDocs: false
+        showPowerSession: false
+
+        Component.onCompleted: {
+            favoritesModel.initForClient("io.github.flesheatingbug.elevenmenu.favorites.instance-" + Plasmoid.id)
+        }
+        onRefreshed: root.updateAllApps()
+        onCountChanged: root.updateAllApps()
+    }
+
+    property Kicker.RunnerModel runnerModel: Kicker.RunnerModel {
+        appletInterface: root
+        favoritesModel: root.rootModel.favoritesModel
+        mergeResults: true
+    }
+
+    property Kicker.RecentUsageModel recentModel: Kicker.RecentUsageModel {
+        shownItems: root.cfg.recommendedMode === 1 ? Kicker.RecentUsageModel.OnlyApps
+                  : root.cfg.recommendedMode === 2 ? Kicker.RecentUsageModel.AppsAndDocs
+                  : Kicker.RecentUsageModel.OnlyDocs
+    }
+
+    // The flat "All applications" list is one row of the root model.
+    // Pick the biggest sub-model so this works across Plasma versions.
+    property var allAppsModel: null
+    property int allAppsRow: -1          // row of the flat "All applications" list; other rows are categories
+    function updateAllApps() {
+        let best = null
+        let bestRow = -1
+        let bestCount = -1
+        for (let i = 0; i < rootModel.count; ++i) {
+            const m = rootModel.modelForRow(i)
+            if (m && m.count > bestCount) {
+                best = m
+                bestRow = i
+                bestCount = m.count
+            }
+        }
+        if (best && bestCount >= rootModel.count) {
+            allAppsModel = best
+            allAppsRow = bestRow
+        } else {
+            allAppsModel = rootModel
+            allAppsRow = -1
+        }
+    }
+    readonly property bool hasCategories: allAppsRow >= 0 && rootModel.count > 1
+
+    // ---- Helpers ----
+
+    P5Support.DataSource {
+        id: executable
+        engine: "executable"
+        connectedSources: []
+        onNewData: (sourceName, data) => disconnectSource(sourceName)
     }
 
     function run(cmd) {
