@@ -241,9 +241,14 @@ Item {
                 // When at the bottom, push it after the views
                 Layout.row: cfg.searchAtBottom ? 1 : 0
                 Layout.column: 0
-                radius: height / 2
+                // 0 = pill (Windows 11), 1 = rounded box with a thin border (Harbour)
+                readonly property bool boxStyle: cfg.searchStyle === 1
+                radius: boxStyle ? Math.min(cfg.tileRadius + 2, height / 2) : height / 2
                 color: Qt.rgba(full.fgColor.r, full.fgColor.g, full.fgColor.b, searchField.activeFocus ? 0.10 : 0.06)
-                border.width: 0
+                border.width: boxStyle ? 1 : 0
+                border.color: searchField.activeFocus
+                              ? Qt.rgba(full.accent.r, full.accent.g, full.accent.b, 0.7)
+                              : Qt.rgba(full.fgColor.r, full.fgColor.g, full.fgColor.b, 0.09)
                 RowLayout {
                     anchors.fill: parent
                     anchors.leftMargin: Kirigami.Units.largeSpacing * 1.5

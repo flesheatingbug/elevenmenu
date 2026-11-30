@@ -16,6 +16,21 @@ KCM.SimpleKCM {
     property alias cfg_tileRadius: tileRadius.value
     property alias cfg_footerShade: footerShade.value
     property alias cfg_fontScale: fontScale.value
+    property alias cfg_searchStyle: searchStyle.currentIndex
+
+    // One-click looks: colours plus shape
+    function applyPreset(bg, fg, acc, opacity, shade, corner, tile, search) {
+        useCustom.checked = true
+        customBg.checked = true
+        bgColor.color = bg
+        textColor.color = fg
+        accentColor.color = acc
+        bgOpacity.value = opacity
+        footerShade.value = shade
+        cornerRadius.value = corner
+        tileRadius.value = tile
+        searchStyle.currentIndex = search
+    }
 
     Kirigami.FormLayout {
         Item { Kirigami.FormData.isSection: true; Kirigami.FormData.label: i18n("Colours") }
@@ -48,16 +63,23 @@ KCM.SimpleKCM {
             Kirigami.FormData.label: i18n("Presets:")
             QQC2.Button {
                 text: i18n("Windows 11 dark")
-                onClicked: { useCustom.checked = true; bgColor.color = "#202020"; textColor.color = "#ffffff"; accentColor.color = "#4cc2ff"; customBg.checked = true }
+                onClicked: applyPreset("#202020", "#ffffff", "#4cc2ff", 92, 10, 8, 4, 0)
             }
             QQC2.Button {
                 text: i18n("Windows 11 light")
-                onClicked: { useCustom.checked = true; bgColor.color = "#f3f3f3"; textColor.color = "#1b1b1b"; accentColor.color = "#005fb8"; customBg.checked = true }
+                onClicked: applyPreset("#f3f3f3", "#1b1b1b", "#005fb8", 92, 4, 8, 4, 0)
             }
             QQC2.Button {
                 text: i18n("CachyOS")
-                onClicked: { useCustom.checked = true; bgColor.color = "#1a1f24"; textColor.color = "#e6f4f1"; accentColor.color = "#00ccaa"; customBg.checked = true }
+                onClicked: applyPreset("#1a1f24", "#e6f4f1", "#00ccaa", 92, 10, 8, 4, 0)
             }
+            QQC2.Button {
+                text: i18n("Harbour")
+                icon.name: "system-file-manager"
+                // Matches the Harbour file manager: graphite, solid, darker sidebar-style footer, boxy search
+                onClicked: applyPreset("#2a2b2e", "#e8e8e9", "#5399fa", 100, 17, 10, 6, 1)
+            }
+        }
         }
 
         Item { Kirigami.FormData.isSection: true; Kirigami.FormData.label: i18n("Background") }
@@ -103,6 +125,11 @@ KCM.SimpleKCM {
             opacity: 0.7
             font: Kirigami.Theme.smallFont
             text: i18n("Rounds buttons, the search results and app highlights.")
+        }
+        QQC2.ComboBox {
+            id: searchStyle
+            Kirigami.FormData.label: i18n("Search box:")
+            model: [i18n("Pill (Windows 11)"), i18n("Rounded box with border (Harbour)")]
         }
         QQC2.SpinBox {
             id: fontScale

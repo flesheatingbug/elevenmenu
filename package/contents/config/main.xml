@@ -54,6 +54,7 @@
     <entry name="tileRadius" type="Int"><default>4</default></entry>
     <entry name="footerShade" type="Int"><default>10</default></entry>
     <entry name="fontScale" type="Int"><default>100</default></entry>
+    <entry name="searchStyle" type="Int"><default>0</default></entry>
   </group>
 
   <group name="Updates">

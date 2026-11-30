@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.5.0
+- New **Harbour** preset (Configure → Appearance) to match the Harbour file manager: graphite background, darker footer like Harbour's sidebar, solid (no see-through), blue accent and a rounded search box with a thin border
+- New **Search box** setting: Windows 11 pill or Harbour-style rounded box
+- Presets now also set opacity, footer shade, corner rounding and search box shape, not just colours
+
 ## v1.4.1
 - Fixed: choosing your own background colour had no effect unless "Draw my own background layer" was also ticked. Own colours now always paint the background
 - Fixed: Menu corner radius was hidden inside Plasma's popup frame. The menu background (and footer) now reach the popup's edges, so the rounding shows
