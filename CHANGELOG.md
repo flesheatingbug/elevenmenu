@@ -1,5 +1,8 @@
 # Changelog
 
+## v1.5.2
+- About page now links to the GitHub page, and has a Report a Bug link to GitHub issues
+
 ## v1.5.1
 - Fixed: the Appearance settings page wouldn't open in 1.5.0
 
