@@ -1,5 +1,8 @@
 # Changelog
 
+## v1.7.2
+- Fixed: the centred menu showed an empty full-screen layer. The menu is now sized and shown properly inside it
+
 ## v1.7.1
 - Fixed: the centred menu opened in the top-left corner on Wayland. It now opens in a see-through full-screen layer (like KDE's Application Dashboard) with the menu drawn centred above the panel; click anywhere outside it to close
 - In centred mode the menu draws its own background, outline and shadow

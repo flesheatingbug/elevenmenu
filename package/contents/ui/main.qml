@@ -40,8 +40,9 @@ PlasmoidItem {
     }
 
     function closeMenu() {
-        if (centeredLoader.item)
-            centeredLoader.item.visible = false
+        const dash = centeredLoader.item
+        if (dash && dash.visible)
+            dash.close()
         root.expanded = false
     }
     function toggleMenu() {
@@ -52,11 +53,15 @@ PlasmoidItem {
         const dlg = centeredLoader.item
         if (!dlg)
             return
-        // A click on the panel button first takes focus from the menu, which hides it;
-        // don't immediately reopen it in that case.
-        if (!dlg.visible && Date.now() - dlg.lastHidden < 300)
+        if (dlg.visible) {
+            dlg.close()
             return
-        dlg.visible = !dlg.visible
+        }
+        // A click that just closed it (focus moving away) shouldn't immediately reopen it
+        if (Date.now() - dlg.lastHidden < 300)
+            return
+        // toggle() sizes the window to the screen and shows it full-screen
+        dlg.toggle()
     }
 
     // Meta key / global shortcut
@@ -86,6 +91,9 @@ PlasmoidItem {
 
                 mainItem: Item {
                     id: stage
+                    // The window doesn't size its content for us
+                    width: dash.width
+                    height: dash.height
 
                     readonly property int loc: Plasmoid.location
                     readonly property bool sidePanel: loc === PlasmaCore.Types.LeftEdge || loc === PlasmaCore.Types.RightEdge
@@ -123,6 +131,10 @@ PlasmoidItem {
 
                 onVisibleChanged: {
                     if (visible) {
+                        // The window keeps its content hidden unless told otherwise
+                        stage.visible = true
+                        stage.width = Qt.binding(() => dash.width)
+                        stage.height = Qt.binding(() => dash.height)
                         requestActivate()
                         root.menuOpened()
                     } else {
@@ -134,7 +146,7 @@ PlasmoidItem {
                     }
                 }
                 // Switching to another window closes the menu
-                onActiveChanged: if (!active && visible) visible = false
+                onActiveChanged: if (!active && visible) close()
             }
         }
     }
