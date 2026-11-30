@@ -1,5 +1,8 @@
 # Changelog
 
+## v1.5.1
+- Fixed: the Appearance settings page wouldn't open in 1.5.0
+
 ## v1.5.0
 - New **Harbour** preset (Configure → Appearance) to match the Harbour file manager: graphite background, darker footer like Harbour's sidebar, solid (no see-through), blue accent and a rounded search box with a thin border
 - New **Search box** setting: Windows 11 pill or Harbour-style rounded box

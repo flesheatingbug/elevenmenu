@@ -41,24 +41,23 @@ KCM.SimpleKCM {
         KQuickControls.ColorButton {
             id: bgColor
             showAlphaChannel: false
-            // Picking a colour switches own colours on
-            onAccepted: useCustom.checked = true
             Kirigami.FormData.label: i18n("Background:")
         }
         KQuickControls.ColorButton {
             id: textColor
             showAlphaChannel: false
-            // Picking a colour switches own colours on
-            onAccepted: useCustom.checked = true
             Kirigami.FormData.label: i18n("Text:")
         }
         KQuickControls.ColorButton {
             id: accentColor
             showAlphaChannel: false
-            // Picking a colour switches own colours on
-            onAccepted: useCustom.checked = true
             Kirigami.FormData.label: i18n("Accent:")
         }
+        // Picking a colour switches own colours on (ignored if this Plasma's ColorButton lacks the signal)
+        Connections { target: bgColor; ignoreUnknownSignals: true; function onAccepted() { useCustom.checked = true } }
+        Connections { target: textColor; ignoreUnknownSignals: true; function onAccepted() { useCustom.checked = true } }
+        Connections { target: accentColor; ignoreUnknownSignals: true; function onAccepted() { useCustom.checked = true } }
+
         RowLayout {
             Kirigami.FormData.label: i18n("Presets:")
             QQC2.Button {
@@ -79,7 +78,6 @@ KCM.SimpleKCM {
                 // Matches the Harbour file manager: graphite, solid, darker sidebar-style footer, boxy search
                 onClicked: applyPreset("#2a2b2e", "#e8e8e9", "#5399fa", 100, 17, 10, 6, 1)
             }
-        }
         }
 
         Item { Kirigami.FormData.isSection: true; Kirigami.FormData.label: i18n("Background") }
