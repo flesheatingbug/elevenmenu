@@ -60,7 +60,6 @@ PlasmoidItem {
         // A click that just closed it (focus moving away) shouldn't immediately reopen it
         if (Date.now() - dlg.lastHidden < 300)
             return
-        // toggle() sizes the window to the screen and shows it full-screen
         dlg.toggle()
     }
 
@@ -80,20 +79,27 @@ PlasmoidItem {
         id: centeredLoader
         active: root.centered
         sourceComponent: Component {
-            // Full-screen, see-through window (the same window type KDE's Application Dashboard uses).
-            // The menu is drawn centred inside it; clicking anywhere else closes it.
-            Kicker.DashboardWindow {
+            // Plain see-through full-screen window. The menu is drawn centred above the panel edge;
+            // clicking anywhere else closes it.
+            Window {
                 id: dash
                 property real lastHidden: 0
-                backgroundColor: "transparent"
-                visualParent: root.anchorItem
-                onKeyEscapePressed: root.closeMenu()
+                title: i18n("Eleven Menu")
+                flags: Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.Tool
+                color: "transparent"
+                visible: false
 
-                mainItem: Item {
+                function toggle() {
+                    const pw = root.anchorItem ? root.anchorItem.Window.window : null
+                    if (pw && pw.screen)
+                        screen = pw.screen
+                    showFullScreen()
+                    requestActivate()
+                }
+
+                Item {
                     id: stage
-                    // The window doesn't size its content for us
-                    width: dash.width
-                    height: dash.height
+                    anchors.fill: parent
 
                     readonly property int loc: Plasmoid.location
                     readonly property bool sidePanel: loc === PlasmaCore.Types.LeftEdge || loc === PlasmaCore.Types.RightEdge
@@ -111,8 +117,8 @@ PlasmoidItem {
                     FullRepresentation {
                         id: centeredMenu
                         framed: false
-                        width: liveWidth
-                        height: liveHeight
+                        width: Math.min(liveWidth, stage.width - stage.gap * 2)
+                        height: Math.min(liveHeight, stage.height - stage.panelThickness - stage.gap * 2)
                         x: stage.loc === PlasmaCore.Types.LeftEdge ? stage.panelThickness + stage.gap
                          : stage.loc === PlasmaCore.Types.RightEdge ? stage.width - width - stage.panelThickness - stage.gap
                          : Math.round((stage.width - width) / 2)
@@ -131,11 +137,6 @@ PlasmoidItem {
 
                 onVisibleChanged: {
                     if (visible) {
-                        // The window keeps its content hidden unless told otherwise
-                        stage.visible = true
-                        stage.width = Qt.binding(() => dash.width)
-                        stage.height = Qt.binding(() => dash.height)
-                        requestActivate()
                         root.menuOpened()
                     } else {
                         lastHidden = Date.now()

@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.7.3
+- Centred menu: no more blurred full-screen background, and the menu's contents should now show. It uses a plain see-through window instead of KDE's dashboard window
+- The centred menu shrinks to fit if it's set bigger than the screen
+
 ## v1.7.2
 - Fixed: the centred menu showed an empty full-screen layer. The menu is now sized and shown properly inside it
 
