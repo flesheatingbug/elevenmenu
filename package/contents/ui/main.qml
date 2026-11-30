@@ -20,19 +20,24 @@ PlasmoidItem {
     property bool ready: false
     Component.onCompleted: ready = true
 
-    Component { id: buttonComponent; CompactRepresentation {} }
-    Component { id: menuComponent; FullRepresentation {} }
-
-    preferredRepresentation: centered ? fullRepresentation : compactRepresentation
-    compactRepresentation: centered ? null : buttonComponent
-    fullRepresentation: centered ? buttonComponent : menuComponent
-    switchWidth: centered || !fullRepresentationItem ? 0 : fullRepresentationItem.Layout.minimumWidth
-    switchHeight: centered || !fullRepresentationItem ? 0 : fullRepresentationItem.Layout.minimumHeight
+    // The representations never change between modes (swapping them at runtime left Plasma
+    // showing a stale button in the popup). In centred mode, opening Plasma's popup is
+    // redirected to the centred window instead (see onExpandedChanged).
+    preferredRepresentation: compactRepresentation
+    compactRepresentation: CompactRepresentation {}
+    fullRepresentation: FullRepresentation {}
 
     // True while the menu is showing, in either mode
     readonly property bool menuShown: centered ? (centeredLoader.item !== null && centeredLoader.item.visible) : expanded
     signal menuOpened()
     onExpandedChanged: {
+        // Centred mode: the Meta key (or anything else) asked Plasma to open its popup.
+        // Close that straight away and toggle the centred window instead.
+        if (root.expanded && centered) {
+            root.expanded = false
+            Qt.callLater(root.toggleMenu)
+            return
+        }
         if (root.expanded && !centered)
             menuOpened()
         if (!root.expanded && pendingAutoInstall && !centered) {
@@ -63,15 +68,6 @@ PlasmoidItem {
         if (Date.now() - dlg.lastHidden < 300)
             return
         dlg.toggle()
-    }
-
-    // Meta key / global shortcut
-    Connections {
-        target: Plasmoid
-        function onActivated() {
-            if (root.centered)
-                root.toggleMenu()
-        }
     }
 
     // The panel button, so the centred window knows which screen and edge to use

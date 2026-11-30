@@ -1,5 +1,8 @@
 # Changelog
 
+## v1.8.1
+- Fixed: after turning "Centre the menu on screen" off, the Meta key opened a popup with just a big start icon in it. Switching between centred and normal now works without restarting Plasma
+
 ## v1.8.0
 - Centred menu rebuilt as a Wayland layer-shell window (like panels use):
   - No extra icon in the task manager
