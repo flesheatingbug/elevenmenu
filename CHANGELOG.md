@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.8.0
+- Centred menu rebuilt as a Wayland layer-shell window (like panels use):
+  - No extra icon in the task manager
+  - KWin centres it above the panel itself; click anywhere else to close
+- Centred menu: drag its edges to resize (no grip needed), like Plasma's popup
+- Centred menu: right-click the menu background for Configure, Edit Applications and Check for Updates
+- If layer-shell isn't available, it falls back to the normal popup automatically
+
 ## v1.7.4
 - Fixed: since 1.7.1 the menu was empty and apps/commands wouldn't launch, because the app lists, search, recent files and launcher code had been accidentally removed. All restored
 - Fixed: the panel icon settings removed by the same mistake

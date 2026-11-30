@@ -16,7 +16,7 @@ PlasmoidItem {
     // Normal: Plasma's own popup next to the panel button.
     // Centred: the panel shows just the button, and the menu opens in our own window,
     // centred along the panel's screen edge (the same trick KDE's Application Dashboard uses).
-    readonly property bool centered: cfg.centerMenu
+    readonly property bool centered: cfg.centerMenu && centeredLoader.status !== Loader.Error
     property bool ready: false
     Component.onCompleted: ready = true
 
@@ -80,79 +80,8 @@ PlasmoidItem {
     Loader {
         id: centeredLoader
         // Built after startup, once the app lists below exist
-        active: root.centered && root.ready
-        sourceComponent: Component {
-            // Plain see-through full-screen window. The menu is drawn centred above the panel edge;
-            // clicking anywhere else closes it.
-            Window {
-                id: dash
-                property real lastHidden: 0
-                title: i18n("Eleven Menu")
-                flags: Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.Tool
-                color: "transparent"
-                visible: false
-
-                function toggle() {
-                    const pw = root.anchorItem ? root.anchorItem.Window.window : null
-                    if (pw && pw.screen)
-                        screen = pw.screen
-                    showFullScreen()
-                    requestActivate()
-                }
-
-                Item {
-                    id: stage
-                    anchors.fill: parent
-
-                    readonly property int loc: Plasmoid.location
-                    readonly property bool sidePanel: loc === PlasmaCore.Types.LeftEdge || loc === PlasmaCore.Types.RightEdge
-                    readonly property var panelWindow: root.anchorItem ? root.anchorItem.Window.window : null
-                    readonly property real panelThickness: panelWindow ? (sidePanel ? panelWindow.width : panelWindow.height) : 48
-                    readonly property real gap: Kirigami.Units.largeSpacing * 2
-
-                    // Click outside the menu = close
-                    MouseArea {
-                        anchors.fill: parent
-                        acceptedButtons: Qt.AllButtons
-                        onClicked: root.closeMenu()
-                    }
-
-                    FullRepresentation {
-                        id: centeredMenu
-                        framed: false
-                        width: Math.min(liveWidth, stage.width - stage.gap * 2)
-                        height: Math.min(liveHeight, stage.height - stage.panelThickness - stage.gap * 2)
-                        x: stage.loc === PlasmaCore.Types.LeftEdge ? stage.panelThickness + stage.gap
-                         : stage.loc === PlasmaCore.Types.RightEdge ? stage.width - width - stage.panelThickness - stage.gap
-                         : Math.round((stage.width - width) / 2)
-                        y: stage.loc === PlasmaCore.Types.TopEdge ? stage.panelThickness + stage.gap
-                         : stage.loc === PlasmaCore.Types.BottomEdge ? stage.height - height - stage.panelThickness - stage.gap
-                         : Math.round((stage.height - height) / 2)
-
-                        // Clicks on empty parts of the menu shouldn't fall through and close it
-                        MouseArea {
-                            anchors.fill: parent
-                            z: -1
-                            acceptedButtons: Qt.AllButtons
-                        }
-                    }
-                }
-
-                onVisibleChanged: {
-                    if (visible) {
-                        root.menuOpened()
-                    } else {
-                        lastHidden = Date.now()
-                        if (root.pendingAutoInstall) {
-                            root.pendingAutoInstall = false
-                            updater.install()
-                        }
-                    }
-                }
-                // Switching to another window closes the menu
-                onActiveChanged: if (!active && visible) close()
-            }
-        }
+        active: root.cfg.centerMenu && root.ready
+        source: "CenteredWindow.qml"
     }
 
     // Bundled ring icon unless the user picked their own

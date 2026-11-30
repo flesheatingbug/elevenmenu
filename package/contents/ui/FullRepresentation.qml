@@ -100,6 +100,9 @@ Item {
     // ---------- Background ----------
     // Own colours always paint the background; the checkbox also allows it with theme colours.
     property bool framed: true
+    // Centred window only: which side stays fixed while an edge is dragged ("center", "left"/"right", "top"/"bottom")
+    property string hFixed: "center"
+    property string vFixed: "bottom"
     readonly property bool drawLayer: !framed || cfg.customBackground || cfg.useCustomColors
 
     // How far Plasma's popup frame extends past this item, so our layer can cover it edge to edge
@@ -215,6 +218,31 @@ Item {
     readonly property real flickVelocity: Kirigami.Units.gridUnit * 250
     readonly property real flickDecel: Kirigami.Units.gridUnit * 90
 
+    // ---------- Widget options (right-click the menu background in centred mode) ----------
+    PlasmaComponents.Menu {
+        id: optionsMenu
+        PlasmaComponents.MenuItem {
+            text: i18n("Configure Eleven Menu…")
+            icon.name: "configure"
+            onTriggered: {
+                root.closeMenu()
+                const a = Plasmoid.internalAction("configure")
+                if (a)
+                    a.trigger()
+            }
+        }
+        PlasmaComponents.MenuItem {
+            text: i18n("Edit Applications…")
+            icon.name: "kmenuedit"
+            onTriggered: root.run("kmenuedit")
+        }
+        PlasmaComponents.MenuItem {
+            text: root.updaterItem.updateAvailable ? i18n("Update to %1", root.updaterItem.latestVersion) : i18n("Check for Updates")
+            icon.name: root.updaterItem.updateAvailable ? "download" : "view-refresh"
+            onTriggered: root.updaterItem.updateAvailable ? root.updaterItem.install() : root.updaterItem.check()
+        }
+    }
+
     // ---------- Power menu ----------
     PlasmaComponents.Menu {
         id: powerMenu
@@ -242,6 +270,16 @@ Item {
             visible: cfg.showShutdown; height: visible ? implicitHeight : 0
             text: i18n("Shut down"); icon.name: "system-shutdown"
             onTriggered: root.run(cfg.shutdownCommand)
+        }
+    }
+
+    MouseArea {
+        anchors.fill: parent
+        visible: !full.framed
+        acceptedButtons: Qt.LeftButton | Qt.RightButton
+        onClicked: (m) => {
+            if (m.button === Qt.RightButton)
+                optionsMenu.popup()
         }
     }
 
@@ -912,9 +950,60 @@ Item {
         fontScale: full.fontScale
     }
 
+    // ---------- Edge resizing (centred mode; Plasma's popup does this itself otherwise) ----------
+    // Distances are measured from whichever side stays fixed, so they stay correct while the window grows.
+    function edgeDist(horizontal, v) {
+        if (horizontal)
+            return hFixed === "left" ? v : hFixed === "right" ? full.width - v : Math.abs(v - full.width / 2) * 2
+        return vFixed === "top" ? v : vFixed === "bottom" ? full.height - v : Math.abs(v - full.height / 2) * 2
+    }
+    Repeater {
+        // [horizontal?, which edge]
+        model: full.framed ? [] : [[true, "left"], [true, "right"], [false, "top"], [false, "bottom"]]
+        delegate: MouseArea {
+            required property var modelData
+            readonly property bool horizontal: modelData[0]
+            readonly property string edge: modelData[1]
+            // Only edges that can move
+            visible: horizontal ? (full.hFixed === "center" || (full.hFixed === "left") === (edge === "right"))
+                                : (full.vFixed === "center" || (full.vFixed === "top") === (edge === "bottom"))
+            readonly property int t: 6
+            x: edge === "right" ? full.width - t : 0
+            y: edge === "bottom" ? full.height - t : 0
+            width: horizontal ? t : full.width
+            height: horizontal ? full.height : t
+            z: 200
+            hoverEnabled: true
+            cursorShape: horizontal ? Qt.SizeHorCursor : Qt.SizeVerCursor
+            property real d0: 0
+            property int s0: 0
+            onPressed: (m) => {
+                const p = mapToItem(full, m.x, m.y)
+                d0 = full.edgeDist(horizontal, horizontal ? p.x : p.y)
+                s0 = horizontal ? full.liveWidth : full.liveHeight
+            }
+            onPositionChanged: (m) => {
+                if (!pressed)
+                    return
+                const p = mapToItem(full, m.x, m.y)
+                const size = Math.round(s0 + full.edgeDist(horizontal, horizontal ? p.x : p.y) - d0)
+                if (horizontal)
+                    full.liveWidth = Math.max(full.minW, size)
+                else
+                    full.liveHeight = Math.max(full.minH, size)
+            }
+            onReleased: {
+                cfg.menuWidth = full.liveWidth
+                cfg.menuHeight = full.liveHeight
+                full.liveWidth = Qt.binding(() => cfg.menuWidth)
+                full.liveHeight = Qt.binding(() => cfg.menuHeight)
+            }
+        }
+    }
+
     // ---------- Resize grip ----------
     ResizeGrip {
-        visible: cfg.showResizeGrip
+        visible: cfg.showResizeGrip && full.framed
         corner: cfg.gripCorner
         color: full.fgColor
         minWidth: full.minW
