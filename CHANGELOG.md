@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.8.3
+- Fixed: "Sign out straight away" could freeze the computer. It, "Restart straight away" and "Shut down straight away" now go through KDE's session manager, which closes apps properly first
+- Settings saved by older versions are switched to the safe commands automatically
+- The menu closes before a power or session command runs
+
 ## v1.8.2
 - Fixed: resizing the centred menu by its edges glitched and jumped. The centred window now stays a fixed size (the screen above the panel) and only the menu inside it resizes
 

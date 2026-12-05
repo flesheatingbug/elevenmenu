@@ -155,11 +155,25 @@ PlasmoidItem {
         onNewData: (sourceName, data) => disconnectSource(sourceName)
     }
 
+    // Older versions offered commands that bypass KDE's session manager. Swap them for the
+    // clean equivalents, so settings saved by those versions keep working safely.
+    function safeCommand(cmd) {
+        const now = "dbus-send --session --type=method_call --dest=org.kde.Shutdown /Shutdown org.kde.Shutdown."
+        if (cmd.indexOf("loginctl terminate-session") >= 0)
+            return now + "logout"
+        if (cmd.trim() === "systemctl reboot")
+            return now + "logoutAndReboot"
+        if (cmd.trim() === "systemctl poweroff")
+            return now + "logoutAndShutdown"
+        return cmd
+    }
+
     function run(cmd) {
         if (!cmd || cmd.trim().length === 0)
             return
-        executable.connectSource(cmd)
+        cmd = safeCommand(cmd)
         root.closeMenu()
+        executable.connectSource(cmd)
     }
 
     function launch(model, index) {
