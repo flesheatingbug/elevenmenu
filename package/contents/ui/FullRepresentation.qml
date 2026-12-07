@@ -176,6 +176,14 @@ Item {
             onTriggered: root.isPinned(ctxMenu.favId) ? root.unpin(ctxMenu.favId) : root.pin(ctxMenu.favId)
         }
         PlasmaComponents.MenuItem {
+            readonly property bool onTaskbar: root.taskManagerState === "pinned"
+            visible: ctxMenu.favId.length > 0 && root.taskManagerState !== "none"
+            height: visible ? implicitHeight : 0
+            text: onTaskbar ? i18n("Unpin from Task Manager") : i18n("Pin to Task Manager")
+            icon.name: onTaskbar ? "window-unpin" : "pin"
+            onTriggered: onTaskbar ? root.unpinFromTaskManager(ctxMenu.favId) : root.pinToTaskManager(ctxMenu.favId)
+        }
+        PlasmaComponents.MenuItem {
             visible: ctxMenu.pinnedIndex > 0
             height: visible ? implicitHeight : 0
             text: i18n("Move to front")
@@ -208,6 +216,7 @@ Item {
     function openContext(favId, pinnedIndex, item) {
         ctxMenu.favId = favId || ""
         ctxMenu.pinnedIndex = pinnedIndex
+        root.queryTaskManager(ctxMenu.favId)
         if (item)
             ctxMenu.popup(item, item.width / 2, item.height / 2)
         else

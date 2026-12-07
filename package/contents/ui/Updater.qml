@@ -6,7 +6,7 @@ Item {
     id: up
 
     // Keep in step with metadata.json
-    readonly property string currentVersion: "1.8.3"
+    readonly property string currentVersion: "1.9.0"
 
     property string metaUrl: ""
     property string packageUrl: ""

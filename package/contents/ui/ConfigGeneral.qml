@@ -106,7 +106,7 @@ KCM.SimpleKCM {
             Layout.maximumWidth: Kirigami.Units.gridUnit * 24
             wrapMode: Text.Wrap
             opacity: 0.8
-            text: i18n("Right-click any app to pin or unpin it. Press and hold a pinned app, then drag, to reorder. Drag the corner grip to resize the menu.")
+            text: i18n("Right-click any app to pin it to Start or the task manager. Press and hold a pinned app, then drag, to reorder. Drag the corner grip to resize the menu.")
         }
     }
 }

@@ -195,6 +195,99 @@ PlasmoidItem {
             rootModel.favoritesModel.removeFavorite(favId)
     }
 
+    // ---- Pin to the task manager ----
+    // Kicker's own "Pin to Task Manager" only knows KDE's stock task managers, so it can't
+    // reach Harbour Tasks. Instead we edit the task manager's "launchers" setting through
+    // Plasma's scripting interface (the same one the Desktop Scripting console uses). Both
+    // KDE's task managers and Harbour Tasks pick the change up immediately.
+    readonly property var taskManagerIds: ({
+        "org.kde.plasma.taskmanager": "applications:org.kde.discover.desktop,preferred://filemanager,preferred://browser",
+        "org.kde.plasma.icontasks": "applications:org.kde.discover.desktop,preferred://filemanager,preferred://browser",
+        "org.flesheatingbug.harbourtasks": "preferred://filemanager,preferred://browser"
+    })
+    // "" while unknown, else "pinned", "unpinned" or "none" (no task manager found)
+    property string taskManagerState: ""
+    property string taskManagerFor: ""
+
+    // The task manager's form of an app id, or "" for things that aren't apps (files etc.)
+    function launcherUrl(favId) {
+        if (!favId)
+            return ""
+        favId = String(favId)
+        if (favId.indexOf("applications:") === 0 || favId.indexOf("preferred://") === 0)
+            return favId
+        if (!favId.endsWith(".desktop"))
+            return ""
+        if (favId.indexOf("file://") === 0)
+            return favId
+        if (favId.indexOf("/") === 0)
+            return "file://" + favId
+        if (favId.indexOf(":") < 0)
+            return "applications:" + favId
+        return ""
+    }
+
+    function taskManagerScript(url, mode) {
+        const cid = Plasmoid.containment ? Plasmoid.containment.id : -1
+        return "var fav=" + JSON.stringify(url) + ",mode=" + JSON.stringify(mode) + ",cid=" + cid
+            + ",known=" + JSON.stringify(taskManagerIds) + ";"
+            + "function key(u){u=String(u);var m=u.match(/([^\\/:]+)\\.desktop$/);return m?m[1].toLowerCase():u;}"
+            + "var all=[],mine=[],ps=panels();"
+            + "for(var i=0;i<ps.length;i++){var ws=ps[i].widgets();for(var j=0;j<ws.length;j++){"
+            + "if(known[ws[j].type]!==undefined){all.push(ws[j]);if(ps[i].id==cid)mine.push(ws[j]);}}}"
+            + "var t=mine.length?mine:all,found=false;"
+            + "for(var n=0;n<t.length;n++){var w=t[n];w.currentConfigGroup=['General'];"
+            + "var v=w.readConfig('launchers','');"
+            + "var l=(w.configKeys.indexOf('launchers')<0)?known[w.type].split(','):(typeof v==='string'?(v.length?v.split(','):[]):Array.prototype.slice.call(v));"
+            + "var idx=-1;for(var k=0;k<l.length;k++){if(key(l[k])===key(fav))idx=k;}"
+            + "if(mode==='add'){if(idx<0){l.push(fav);w.writeConfig('launchers',l);}found=true;}"
+            + "else if(mode==='remove'){if(idx>=0){l.splice(idx,1);w.writeConfig('launchers',l);}}"
+            + "else if(idx>=0)found=true;}"
+            + "print(t.length?(found?'EMTM:pinned':'EMTM:unpinned'):'EMTM:none');"
+    }
+
+    function taskManagerCall(url, mode) {
+        const script = taskManagerScript(url, mode).replace(/'/g, "'\\''")
+        const cmd = "dbus-send --session --print-reply --dest=org.kde.plasmashell /PlasmaShell "
+            + "org.kde.PlasmaShell.evaluateScript 'string:" + script + "'"
+            + " # " + mode + " " + Date.now()      // unique, so repeated calls aren't cached
+        taskManagerFor = url
+        taskManagerRunner.connectSource(cmd)
+    }
+
+    // Called when the right-click menu opens for an app
+    function queryTaskManager(favId) {
+        const url = launcherUrl(favId)
+        taskManagerState = url.length > 0 ? "" : "none"
+        if (url.length > 0)
+            taskManagerCall(url, "query")
+    }
+    function pinToTaskManager(favId) {
+        const url = launcherUrl(favId)
+        if (url.length > 0)
+            taskManagerCall(url, "add")
+    }
+    function unpinFromTaskManager(favId) {
+        const url = launcherUrl(favId)
+        if (url.length > 0)
+            taskManagerCall(url, "remove")
+    }
+
+    P5Support.DataSource {
+        id: taskManagerRunner
+        engine: "executable"
+        connectedSources: []
+        onNewData: (sourceName, data) => {
+            disconnectSource(sourceName)
+            const out = String(data["stdout"] || "")
+            const m = out.match(/EMTM:(\w+)/)
+            if (m)
+                root.taskManagerState = m[1]
+            else
+                console.warn("Eleven Menu: task manager pinning failed:", String(data["stderr"] || out))
+        }
+    }
+
     // Pin a few sensible apps the first time the widget is added
     Timer {
         interval: 1500

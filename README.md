@@ -29,7 +29,7 @@ Then swap it in: right-click your current launcher icon > **Show Alternatives** 
 It registers as a launcher, so the Meta (Windows) key opens it.
 
 ## Use
-- Click an app to open it. Right-click to **Pin to Start** / **Unpin**.
+- Click an app to open it. Right-click to **Pin to Start** / **Unpin**, or **Pin to Task Manager** (works with KDE's task managers and Harbour Tasks).
 - Press and hold a pinned app, then drag, to reorder it (or use Move left/right in the right-click menu).
 - **All apps ›** shows every app A–Z (click a letter heading to jump), or grouped **by category**. Use the A–Z / Categories button to switch.
 - Start typing anywhere to search apps, settings, files and more (KRunner). Use the arrow keys and Enter.

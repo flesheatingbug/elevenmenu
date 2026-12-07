@@ -1,5 +1,8 @@
 # Changelog
 
+## v1.9.0
+- New: right-click an app for **Pin to Task Manager** (or **Unpin from Task Manager** if it's already there). Works with KDE's task managers and Harbour Tasks, and pins to the task manager in the same panel as the menu
+
 ## v1.8.3
 - Fixed: "Sign out straight away" could freeze the computer. It, "Restart straight away" and "Shut down straight away" now go through KDE's session manager, which closes apps properly first
 - Settings saved by older versions are switched to the safe commands automatically
