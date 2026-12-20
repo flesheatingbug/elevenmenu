@@ -40,7 +40,10 @@ KCM.SimpleKCM {
         QQC2.ComboBox {
             id: layoutStyle
             Kirigami.FormData.label: i18n("Look:")
-            model: [i18n("Windows 11 (pinned grid, recommended, footer)"), i18n("Harbour (sidebar, toolbar, icon grid)")]
+            model: [i18n("Windows 11 (pinned grid, recommended, footer)"),
+                    i18n("Harbour (sidebar, toolbar, icon grid)"),
+                    i18n("Modern (sidebar, pinned tiles, recent, search at the bottom)"),
+                    i18n("Neon (sidebar, pinned cards, recommended, places panel)")]
         }
         QQC2.Label {
             visible: layoutStyle.currentIndex === 1
@@ -49,6 +52,16 @@ KCM.SimpleKCM {
             opacity: 0.7
             font: Kirigami.Theme.smallFont
             text: i18n("Tip: the Harbour look works best wider, around 900 × 650 (Layout page, or drag the corner grip).")
+        }
+        QQC2.Label {
+            visible: layoutStyle.currentIndex >= 2
+            Layout.maximumWidth: Kirigami.Units.gridUnit * 22
+            wrapMode: Text.Wrap
+            opacity: 0.7
+            font: Kirigami.Theme.smallFont
+            text: layoutStyle.currentIndex === 2
+                  ? i18n("The Modern look is at least 40 grid units wide (about 720 pixels). Around 870 × 660 looks best.")
+                  : i18n("The Neon look is at least 56 grid units wide (about 1000 pixels), or 44 without the places panel (Layout page). Around 1270 × 730 looks best.")
         }
 
         Item { Kirigami.FormData.isSection: true; Kirigami.FormData.label: i18n("Colours") }
@@ -102,6 +115,20 @@ KCM.SimpleKCM {
                 icon.name: "system-file-manager"
                 // The whole Harbour look: its layout plus graphite colours, slate selection, boxy search
                 onClicked: applyPreset("#2a2b2e", "#e8e8e9", "#5399fa", 100, 17, 10, 6, 1, 1, "#64748b")
+            }
+        }
+        RowLayout {
+            QQC2.Button {
+                text: i18n("Modern")
+                icon.name: "view-list-icons"
+                // Modern look: deep slate with a bright blue accent
+                onClicked: applyPreset("#1b1e24", "#eef1f5", "#3b8cff", 97, 14, 12, 10, 1, 2, "#1a73f0")
+            }
+            QQC2.Button {
+                text: i18n("Neon Dark")
+                icon.name: "view-list-icons"
+                // Neon look: near-black navy, blue accent, rounded cards
+                onClicked: applyPreset("#171a21", "#e9edf3", "#3d8bff", 96, 16, 14, 10, 1, 3, "#2a72f0")
             }
         }
 

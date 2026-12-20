@@ -13,10 +13,11 @@ Item {
     readonly property var cfg: Plasmoid.configuration
 
     // ---------- Size (resizable) ----------
-    property int liveWidth: cfg.menuWidth
-    property int liveHeight: cfg.menuHeight
-    readonly property int minW: Kirigami.Units.gridUnit * 18
-    readonly property int minH: Kirigami.Units.gridUnit * 20
+    // The Modern and Neon looks need more room, so they never go below their own minimum
+    property int liveWidth: Math.max(cfg.menuWidth, minW)
+    property int liveHeight: Math.max(cfg.menuHeight, minH)
+    readonly property int minW: Kirigami.Units.gridUnit * (cfg.layoutStyle === 2 ? 40 : cfg.layoutStyle === 3 ? (cfg.showPlacesPanel ? 56 : 44) : 18)
+    readonly property int minH: Kirigami.Units.gridUnit * (cfg.layoutStyle === 2 ? 30 : cfg.layoutStyle === 3 ? 34 : 20)
 
     Layout.preferredWidth: liveWidth
     Layout.preferredHeight: liveHeight
@@ -28,8 +29,12 @@ Item {
     readonly property color fgColor: cfg.useCustomColors ? cfg.textColor : Kirigami.Theme.textColor
     readonly property color accent: cfg.useCustomColors ? cfg.accentColor : Kirigami.Theme.highlightColor
     readonly property color selColor: cfg.useCustomColors ? cfg.selectionColor : Kirigami.Theme.highlightColor
-    // 0 = Windows 11 layout, 1 = Harbour layout
+    // 0 = Windows 11 layout, 1 = Harbour layout, 2 = Modern, 3 = Neon
     readonly property bool harbourLayout: cfg.layoutStyle === 1
+    // The look drawn by its own view (everything but Windows 11), or null
+    readonly property var altView: cfg.layoutStyle === 1 ? harbourView
+                                 : cfg.layoutStyle === 2 ? modernView
+                                 : cfg.layoutStyle === 3 ? neonView : null
     readonly property color hoverColor: Qt.rgba(fgColor.r, fgColor.g, fgColor.b, 0.08)
     readonly property color subtleColor: Qt.rgba(fgColor.r, fgColor.g, fgColor.b, 0.65)
     readonly property color footerColor: Qt.rgba(0, 0, 0, cfg.footerShade / 100)
@@ -38,7 +43,7 @@ Item {
 
     // ---------- State ----------
     property string view: cfg.startInAllApps ? "all" : "home"   // "home" | "all"
-    readonly property bool searching: (harbourLayout ? harbourView.searchText : searchField.text).length > 0
+    readonly property bool searching: (altView ? altView.searchText : searchField.text).length > 0
     readonly property bool categoriesView: cfg.allAppsView === 1 && root.hasCategories
     property var openCats: ({})
     function isCatOpen(name) {
@@ -62,8 +67,10 @@ Item {
         pinnedGrid.positionViewAtBeginning()
         allList.positionViewAtBeginning()
         harbourView.reset()
-        if (harbourLayout)
-            harbourView.searchInput.forceActiveFocus()
+        modernView.reset()
+        neonView.reset()
+        if (altView)
+            altView.searchInput.forceActiveFocus()
         else if (cfg.showSearch)
             searchField.forceActiveFocus()
         else
@@ -84,10 +91,10 @@ Item {
 
     // Start typing anywhere -> goes to search
     Keys.onPressed: (event) => {
-        if (!cfg.showSearch && !harbourLayout)
+        if (!cfg.showSearch && !altView)
             return
         if (event.text.length > 0 && event.text.trim().length > 0 && !(event.modifiers & Qt.ControlModifier)) {
-            const input = harbourLayout ? harbourView.searchInput : searchField
+            const input = altView ? altView.searchInput : searchField
             input.forceActiveFocus()
             input.text += event.text
             event.accepted = true
@@ -296,7 +303,7 @@ Item {
     ColumnLayout {
         anchors.fill: parent
         spacing: 0
-        visible: !full.harbourLayout
+        visible: !full.altView
 
         // ===== Main content =====
         GridLayout {
@@ -959,6 +966,32 @@ Item {
         fontScale: full.fontScale
     }
 
+    // ================= Modern layout =================
+    ModernView {
+        id: modernView
+        anchors.fill: parent
+        visible: cfg.layoutStyle === 2
+        fgColor: full.fgColor
+        subtleColor: full.subtleColor
+        hoverColor: full.hoverColor
+        accent: full.accent
+        selColor: full.selColor
+        fontScale: full.fontScale
+    }
+
+    // ================= Neon layout =================
+    NeonView {
+        id: neonView
+        anchors.fill: parent
+        visible: cfg.layoutStyle === 3
+        fgColor: full.fgColor
+        subtleColor: full.subtleColor
+        hoverColor: full.hoverColor
+        accent: full.accent
+        selColor: full.selColor
+        fontScale: full.fontScale
+    }
+
     // ---------- Edge resizing (centred mode; Plasma's popup does this itself otherwise) ----------
     // Distances are measured from whichever side stays fixed, so they stay correct while the window grows.
     function edgeDist(horizontal, v) {
@@ -1004,8 +1037,8 @@ Item {
             onReleased: {
                 cfg.menuWidth = full.liveWidth
                 cfg.menuHeight = full.liveHeight
-                full.liveWidth = Qt.binding(() => cfg.menuWidth)
-                full.liveHeight = Qt.binding(() => cfg.menuHeight)
+                full.liveWidth = Qt.binding(() => Math.max(cfg.menuWidth, full.minW))
+                full.liveHeight = Qt.binding(() => Math.max(cfg.menuHeight, full.minH))
             }
         }
     }
@@ -1029,8 +1062,8 @@ Item {
         onResized: (w, h) => {
             cfg.menuWidth = w
             cfg.menuHeight = h
-            full.liveWidth = Qt.binding(() => cfg.menuWidth)
-            full.liveHeight = Qt.binding(() => cfg.menuHeight)
+            full.liveWidth = Qt.binding(() => Math.max(cfg.menuWidth, full.minW))
+            full.liveHeight = Qt.binding(() => Math.max(cfg.menuHeight, full.minH))
         }
     }
 

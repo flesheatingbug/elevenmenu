@@ -32,6 +32,7 @@ KCM.SimpleKCM {
     property alias cfg_showLogout: showLogout.checked
     property alias cfg_showRestart: showRestart.checked
     property alias cfg_showShutdown: showShutdown.checked
+    property alias cfg_showPlacesPanel: showPlaces.checked
 
     Kirigami.FormLayout {
         // ---- Size ----
@@ -134,5 +135,9 @@ KCM.SimpleKCM {
         QQC2.CheckBox { id: showLogout; text: i18n("Sign out"); enabled: showFooter.checked }
         QQC2.CheckBox { id: showRestart; text: i18n("Restart"); enabled: showFooter.checked }
         QQC2.CheckBox { id: showShutdown; text: i18n("Shut down"); enabled: showFooter.checked }
+
+        // ---- Neon look ----
+        Item { Kirigami.FormData.isSection: true; Kirigami.FormData.label: i18n("Neon look") }
+        QQC2.CheckBox { id: showPlaces; text: i18n("Places panel (Home, your folders, Open Settings)") }
     }
 }

@@ -17,6 +17,8 @@ Item {
     property real radius: 4
     property real fontScale: 1
     property bool highlighted: false
+    // Show the subtitle on the right of the row instead of under the title
+    property bool subtitleRight: false
 
     signal clicked()
     signal contextRequested(var item)
@@ -52,12 +54,21 @@ Item {
             }
             PlasmaComponents.Label {
                 Layout.fillWidth: true
-                visible: row.subtitle.length > 0
+                visible: row.subtitle.length > 0 && !row.subtitleRight
                 text: row.subtitle
                 elide: Text.ElideMiddle
                 color: row.subtleColor
                 font.pointSize: Kirigami.Theme.smallFont.pointSize * row.fontScale
             }
+        }
+        PlasmaComponents.Label {
+            visible: row.subtitleRight && row.subtitle.length > 0
+            Layout.maximumWidth: row.width * 0.45
+            text: row.subtitle
+            elide: Text.ElideMiddle
+            horizontalAlignment: Text.AlignRight
+            color: row.subtleColor
+            font.pointSize: Kirigami.Theme.smallFont.pointSize * row.fontScale
         }
     }
 
