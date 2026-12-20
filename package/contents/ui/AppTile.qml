@@ -19,6 +19,11 @@ Item {
     property bool draggable: false
     property bool dragging: false
     property bool dragMovedOnce: false
+    // 0 = plain (hover highlight), 1 = rounded chip behind the icon (Modern look),
+    // 2 = the whole tile is a card with an accent outline on hover (Neon look)
+    property int tileStyle: 0
+    property color accentColor: Kirigami.Theme.highlightColor
+    readonly property bool hot: mouse.containsMouse || tile.highlighted || tile.dragging
 
     signal clicked()
     signal contextRequested(var item)
@@ -27,11 +32,17 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        anchors.margins: 2
+        anchors.margins: tile.tileStyle === 2 ? Kirigami.Units.smallSpacing * 1.5 : 2
         radius: tile.radius
-        color: (mouse.containsMouse || tile.highlighted || tile.dragging) ? tile.hoverColor : "transparent"
-        border.width: tile.dragging ? 1 : 0
-        border.color: Qt.rgba(tile.textColor.r, tile.textColor.g, tile.textColor.b, 0.3)
+        visible: tile.tileStyle !== 1 || tile.dragging
+        color: tile.tileStyle === 2
+               ? (tile.hot ? Qt.rgba(tile.accentColor.r, tile.accentColor.g, tile.accentColor.b, 0.12)
+                           : Qt.rgba(tile.textColor.r, tile.textColor.g, tile.textColor.b, 0.045))
+               : (tile.hot ? tile.hoverColor : "transparent")
+        border.width: tile.tileStyle === 2 ? (tile.hot ? 2 : 1) : (tile.dragging ? 1 : 0)
+        border.color: tile.tileStyle === 2
+                      ? (tile.hot ? tile.accentColor : Qt.rgba(tile.textColor.r, tile.textColor.g, tile.textColor.b, 0.06))
+                      : Qt.rgba(tile.textColor.r, tile.textColor.g, tile.textColor.b, 0.3)
         Behavior on color { ColorAnimation { duration: 80 } }
     }
 
@@ -40,13 +51,30 @@ Item {
         width: parent.width - Kirigami.Units.smallSpacing * 2
         spacing: Kirigami.Units.smallSpacing
 
-        Kirigami.Icon {
-            id: icon
+        Item {
             Layout.alignment: Qt.AlignHCenter
-            implicitWidth: tile.iconSize
-            implicitHeight: tile.iconSize
-            scale: mouse.pressed && !tile.dragging ? 0.9 : 1
-            Behavior on scale { NumberAnimation { duration: 80 } }
+            implicitWidth: tile.tileStyle === 1 ? Math.round(tile.iconSize * 1.6) : tile.iconSize
+            implicitHeight: implicitWidth
+
+            // Modern look: rounded square behind the icon
+            Rectangle {
+                anchors.fill: parent
+                visible: tile.tileStyle === 1
+                radius: Math.max(tile.radius, Math.round(width * 0.18))
+                color: Qt.rgba(tile.textColor.r, tile.textColor.g, tile.textColor.b, tile.hot ? 0.12 : 0.06)
+                border.width: 1
+                border.color: tile.hot ? Qt.rgba(tile.accentColor.r, tile.accentColor.g, tile.accentColor.b, 0.6)
+                                       : Qt.rgba(tile.textColor.r, tile.textColor.g, tile.textColor.b, 0.05)
+                Behavior on color { ColorAnimation { duration: 80 } }
+            }
+            Kirigami.Icon {
+                id: icon
+                anchors.centerIn: parent
+                implicitWidth: tile.iconSize
+                implicitHeight: tile.iconSize
+                scale: mouse.pressed && !tile.dragging ? 0.9 : 1
+                Behavior on scale { NumberAnimation { duration: 80 } }
+            }
         }
         PlasmaComponents.Label {
             id: label

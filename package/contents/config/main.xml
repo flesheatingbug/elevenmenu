@@ -35,6 +35,8 @@
     <entry name="harbourViewMode" type="Int"><default>0</default></entry>
     <entry name="harbourIconSize" type="Int"><default>48</default></entry>
     <entry name="harbourSection" type="String"><default>pinned</default></entry>
+    <entry name="viewMode" type="Int"><default>0</default></entry>
+    <entry name="showPlacesPanel" type="Bool"><default>true</default></entry>
     <entry name="categoriesExpanded" type="Bool"><default>false</default></entry>
     <entry name="showFooter" type="Bool"><default>true</default></entry>
     <entry name="showUser" type="Bool"><default>true</default></entry>
@@ -76,6 +78,8 @@
     <entry name="userCommand" type="String"><default>systemsettings kcm_users</default></entry>
     <entry name="settingsCommand" type="String"><default>systemsettings</default></entry>
     <entry name="filesCommand" type="String"><default>xdg-open "$HOME"</default></entry>
+    <entry name="systemCommand" type="String"><default>plasma-systemmonitor</default></entry>
+    <entry name="infoCommand" type="String"><default>kinfocenter</default></entry>
     <entry name="lockCommand" type="String"><default>loginctl lock-session</default></entry>
     <entry name="sleepCommand" type="String"><default>systemctl suspend</default></entry>
     <entry name="logoutCommand" type="String"><default>dbus-send --session --type=method_call --dest=org.kde.LogoutPrompt /LogoutPrompt org.kde.LogoutPrompt.promptLogout</default></entry>

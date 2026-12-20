@@ -11,6 +11,9 @@ Item {
     property bool checked: false
     property color fgColor: Kirigami.Theme.textColor
     property real cornerRadius: 6
+    // When set, the checked button is tinted with this colour instead of getting the underline
+    property color checkedTint: "transparent"
+    readonly property bool tinted: checkedTint.a > 0
 
     signal clicked()
 
@@ -21,12 +24,13 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: tb.cornerRadius
-        color: tb.checked ? Qt.rgba(tb.fgColor.r, tb.fgColor.g, tb.fgColor.b, 0.10)
+        color: tb.checked && tb.tinted ? Qt.rgba(tb.checkedTint.r, tb.checkedTint.g, tb.checkedTint.b, 0.22)
+             : tb.checked ? Qt.rgba(tb.fgColor.r, tb.fgColor.g, tb.fgColor.b, 0.10)
              : mouse.containsMouse ? Qt.rgba(tb.fgColor.r, tb.fgColor.g, tb.fgColor.b, 0.07)
              : "transparent"
     }
     Rectangle {
-        visible: tb.checked
+        visible: tb.checked && !tb.tinted
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.bottom
         anchors.topMargin: 3
@@ -40,6 +44,8 @@ Item {
         source: tb.iconName
         implicitWidth: Kirigami.Units.iconSizes.small
         implicitHeight: Kirigami.Units.iconSizes.small
+        color: !tb.tinted ? "transparent" : tb.checked ? tb.checkedTint : tb.fgColor
+        isMask: tb.tinted
     }
     MouseArea {
         id: mouse

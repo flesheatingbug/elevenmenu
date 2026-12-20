@@ -120,6 +120,12 @@ PlasmoidItem {
                   : Kicker.RecentUsageModel.OnlyDocs
     }
 
+    // Most-used apps (the Neon look's "Frequent Apps")
+    property Kicker.RecentUsageModel frequentModel: Kicker.RecentUsageModel {
+        shownItems: Kicker.RecentUsageModel.OnlyApps
+        ordering: 1     // Popular
+    }
+
     // The flat "All applications" list is one row of the root model.
     // Pick the biggest sub-model so this works across Plasma versions.
     property var allAppsModel: null

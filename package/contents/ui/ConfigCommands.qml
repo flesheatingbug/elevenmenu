@@ -11,6 +11,8 @@ KCM.SimpleKCM {
     property alias cfg_userCommand: userCmd.value
     property alias cfg_filesCommand: filesCmd.value
     property alias cfg_settingsCommand: settingsCmd.value
+    property alias cfg_systemCommand: systemCmd.value
+    property alias cfg_infoCommand: infoCmd.value
     property alias cfg_lockCommand: lockCmd.value
     property alias cfg_sleepCommand: sleepCmd.value
     property alias cfg_logoutCommand: logoutCmd.value
@@ -99,6 +101,27 @@ KCM.SimpleKCM {
             apps: page.apps
             presets: [
                 { label: i18n("System Settings"), command: "systemsettings", icon: "preferences-system" }
+            ]
+        }
+
+        CommandChooser {
+            id: systemCmd
+            Kirigami.FormData.label: i18n("System (Neon look):")
+            includeApps: true
+            apps: page.apps
+            presets: [
+                { label: i18n("System Monitor"), command: "plasma-systemmonitor", icon: "utilities-system-monitor" },
+                { label: i18n("Info Center"), command: "kinfocenter", icon: "hwinfo" }
+            ]
+        }
+        CommandChooser {
+            id: infoCmd
+            Kirigami.FormData.label: i18n("System Information (Neon look):")
+            includeApps: true
+            apps: page.apps
+            presets: [
+                { label: i18n("Info Center"), command: "kinfocenter", icon: "hwinfo" },
+                { label: i18n("About this System"), command: "systemsettings kcm_about-distro", icon: "help-about" }
             ]
         }
 
