@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.10.1
+- Fixed: on KDE Frameworks older than 6.32 the menu didn't load at all, with the error "Kirigami.Avatar is not a type" (#1). The menu now draws your picture or initials itself
+- If you had this error, Check for Updates can't run either: download `elevenmenu.plasmoid` and install it by hand once
+
 ## v1.10.0
 - New **Modern look** (Configure → Appearance → Look, or the **Modern** preset): a sidebar with your name, Home, Applications, Recent Files, Settings and Power; pinned apps in rounded tiles with **See all**; a **Recent** list with **Clear**; and the search box at the bottom with grid/list buttons
 - New **Neon look** (or the **Neon Dark** preset): three columns. A sidebar with Home, All Applications, **Frequent Apps**, Recent Files, Settings, System, Lock Screen, Log Out and Power Off; pinned apps as cards and Recommended files in the middle; and a **places panel** with your Home, Desktop, Documents, Downloads, Music, Pictures and Videos folders, **Open Settings** and **System Information**. The footer has power, grid, list and compact list buttons

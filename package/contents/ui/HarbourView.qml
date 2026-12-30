@@ -168,7 +168,7 @@ Item {
                             anchors.leftMargin: Kirigami.Units.largeSpacing * 2
                             anchors.rightMargin: Kirigami.Units.largeSpacing * 2
                             spacing: Kirigami.Units.largeSpacing
-                            Kirigami.Avatar {
+                            UserAvatar {
                                 Layout.preferredWidth: Kirigami.Units.iconSizes.medium
                                 Layout.preferredHeight: Kirigami.Units.iconSizes.medium
                                 source: kuser.faceIconUrl
