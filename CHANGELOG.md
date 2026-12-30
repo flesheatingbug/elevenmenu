@@ -1,5 +1,8 @@
 # Changelog
 
+## v1.10.2
+- Fixed: the menu kept offering an update when you already had the latest version. With **Install updates automatically** on, it could also reinstall itself and restart Plasma at every check
+
 ## v1.10.1
 - Fixed: on KDE Frameworks older than 6.32 the menu didn't load at all, with the error "Kirigami.Avatar is not a type" (#1). The menu now draws your picture or initials itself
 - If you had this error, Check for Updates can't run either: download `elevenmenu.plasmoid` and install it by hand once

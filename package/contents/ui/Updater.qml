@@ -1,12 +1,13 @@
 import QtQuick
+import org.kde.plasma.plasmoid
 import org.kde.plasma.plasma5support as P5Support
 
 // Checks GitHub for a newer Eleven Menu and installs it with kpackagetool6.
 Item {
     id: up
 
-    // Keep in step with metadata.json
-    readonly property string currentVersion: "1.9.0"
+    // The installed version, straight from metadata.json
+    readonly property string currentVersion: Plasmoid.metaData.version
 
     property string metaUrl: ""
     property string packageUrl: ""
