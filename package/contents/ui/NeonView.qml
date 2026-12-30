@@ -119,7 +119,7 @@ Item {
                                 anchors.fill: parent
                                 anchors.leftMargin: Kirigami.Units.smallSpacing
                                 spacing: Kirigami.Units.largeSpacing * 2
-                                Kirigami.Avatar {
+                                UserAvatar {
                                     Layout.preferredWidth: Math.round(Kirigami.Units.gridUnit * 2.6)
                                     Layout.preferredHeight: Layout.preferredWidth
                                     source: kuser.faceIconUrl
